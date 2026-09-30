@@ -27,6 +27,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<UsuarioContexto>();
         builder.Services.AddSingleton<PdfService>();
+        builder.Services.AddSingleton<ManualPdfService>();
 
         builder.Services.AddTransient<DashboardViewModel>();
         builder.Services.AddTransient<ParcelasViewModel>();
@@ -38,6 +39,7 @@ public static class MauiProgram
         builder.Services.AddTransient<FormasPagamentoViewModel>();
         builder.Services.AddTransient<CategoriasViewModel>();
         builder.Services.AddTransient<ResumoMensalViewModel>();
+        builder.Services.AddTransient<SobreAppViewModel>();
         builder.Services.AddTransient<PerfilViewModel>();
 
         builder.Services.AddTransient<DashboardPage>();
@@ -50,6 +52,7 @@ public static class MauiProgram
         builder.Services.AddTransient<FormasPagamentoPage>();
         builder.Services.AddTransient<CategoriasPage>();
         builder.Services.AddTransient<ResumoMensalPage>();
+        builder.Services.AddTransient<SobreAppPage>();
         builder.Services.AddTransient<PerfilPage>();
 
 #if DEBUG

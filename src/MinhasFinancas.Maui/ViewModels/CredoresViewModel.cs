@@ -58,6 +58,10 @@ public partial class CredoresViewModel(IMediator mediator, UsuarioContexto usuar
         {
             await Shell.Current.DisplayAlert("Erro", ex.Message, "OK");
         }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Erro", "Não foi possível salvar o credor. Tente novamente.", "OK");
+        }
     }
 
     [RelayCommand]

@@ -18,6 +18,9 @@ public class CriarCredorCommandHandler : IRequestHandler<CriarCredorCommand, Cre
 
     public async Task<CredorDto> Handle(CriarCredorCommand request, CancellationToken cancellationToken)
     {
+        if (await _repo.ExisteComNomeAsync(request.UsuarioId, request.Nome, ct: cancellationToken))
+            throw new ArgumentException("Já existe um credor com esse nome.");
+
         var credor = Credor.Criar(request.UsuarioId, request.Nome);
         await _repo.AdicionarAsync(credor, cancellationToken);
         await _uow.CommitAsync(cancellationToken);

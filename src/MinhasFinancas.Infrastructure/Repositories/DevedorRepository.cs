@@ -24,6 +24,10 @@ public class DevedorRepository : IDevedorRepository
             .OrderBy(d => d.Nome)
             .ToListAsync(ct);
 
+    public async Task<bool> ExisteComNomeAsync(Guid usuarioId, string nome, Guid? ignorarId = null, CancellationToken ct = default)
+        => await _context.Devedores
+            .AnyAsync(d => d.UsuarioId == usuarioId && d.Nome.ToLower() == nome.Trim().ToLower() && d.Id != ignorarId, ct);
+
     public async Task AdicionarAsync(Devedor devedor, CancellationToken ct = default)
         => await _context.Devedores.AddAsync(devedor, ct);
 

@@ -13,7 +13,7 @@ public class Credor
     public static Credor Criar(Guid usuarioId, string nome)
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Length < 2 || nome.Length > 100)
-            throw new ArgumentException("Nome do credor deve ter entre 2 e 100 caracteres.", nameof(nome));
+            throw new ArgumentException("Nome do credor deve ter entre 2 e 100 caracteres.");
 
         return new Credor
         {
@@ -27,7 +27,7 @@ public class Credor
     public void Atualizar(string nome)
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Length < 2 || nome.Length > 100)
-            throw new ArgumentException("Nome do credor deve ter entre 2 e 100 caracteres.", nameof(nome));
+            throw new ArgumentException("Nome do credor deve ter entre 2 e 100 caracteres.");
 
         Nome = nome.Trim();
     }

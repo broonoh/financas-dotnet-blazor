@@ -27,19 +27,19 @@ public class DespesaFixa : Despesa
         Guid? credorId = null)
     {
         if (string.IsNullOrWhiteSpace(descricao) || descricao.Length < 3 || descricao.Length > 100)
-            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.", nameof(descricao));
+            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.");
 
         if (valorParcela <= 0)
-            throw new ArgumentException("Valor da parcela deve ser maior que zero.", nameof(valorParcela));
+            throw new ArgumentException("Valor da parcela deve ser maior que zero.");
 
         if (quantidadeParcelas < 2 || quantidadeParcelas > 48)
-            throw new ArgumentException("Quantidade de parcelas deve ser entre 2 e 48.", nameof(quantidadeParcelas));
+            throw new ArgumentException("Quantidade de parcelas deve ser entre 2 e 48.");
 
         var mesAtual = DateOnly.FromDateTime(DateTime.UtcNow);
         var inicioPrimeiraParcela = new DateOnly(dataPrimeiraParcela.Year, dataPrimeiraParcela.Month, 1);
         var inicioMesAtual = new DateOnly(mesAtual.Year, mesAtual.Month, 1);
         if (inicioPrimeiraParcela < inicioMesAtual)
-            throw new ArgumentException("Data da primeira parcela não pode ser anterior ao mês atual.", nameof(dataPrimeiraParcela));
+            throw new ArgumentException("Data da primeira parcela não pode ser anterior ao mês atual.");
 
         var despesa = new DespesaFixa
         {
@@ -64,11 +64,11 @@ public class DespesaFixa : Despesa
     public void Atualizar(string descricao, decimal valorParcela, int quantidadeParcelas, DateOnly dataCompra, DateOnly dataPrimeiraParcela, string categoria, string formaPagamento, Guid? credorId = null)
     {
         if (string.IsNullOrWhiteSpace(descricao) || descricao.Length < 3 || descricao.Length > 100)
-            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.", nameof(descricao));
+            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.");
         if (valorParcela <= 0)
-            throw new ArgumentException("Valor da parcela deve ser maior que zero.", nameof(valorParcela));
+            throw new ArgumentException("Valor da parcela deve ser maior que zero.");
         if (quantidadeParcelas < 2 || quantidadeParcelas > 48)
-            throw new ArgumentException("Quantidade de parcelas deve ser entre 2 e 48.", nameof(quantidadeParcelas));
+            throw new ArgumentException("Quantidade de parcelas deve ser entre 2 e 48.");
 
         Descricao = descricao.Trim();
         ValorTotal = valorParcela * quantidadeParcelas;

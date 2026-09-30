@@ -179,6 +179,13 @@ public static class LocalBootstrap
                 await db.Database.ExecuteSqlRawAsync(
                     "CREATE INDEX idx_receitas_usuario_mes_referencia ON receitas (usuario_id, mes_referencia);");
             }
+
+            // A coluna "recorrente" foi substituída por "mes_referencia", mas ficou para trás
+            // como NOT NULL sem valor padrão nos aparelhos já em uso — a entidade Receita não
+            // a preenche mais, então toda tentativa de cadastrar uma receita nova violava essa
+            // restrição e derrubava o app. Como ninguém mais lê esse valor, é seguro remover.
+            if (ExisteColuna("receitas", "recorrente"))
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE receitas DROP COLUMN recorrente;");
         }
         finally
         {

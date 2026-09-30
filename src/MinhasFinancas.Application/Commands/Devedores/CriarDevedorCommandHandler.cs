@@ -18,6 +18,9 @@ public class CriarDevedorCommandHandler : IRequestHandler<CriarDevedorCommand, D
 
     public async Task<DevedorDto> Handle(CriarDevedorCommand request, CancellationToken cancellationToken)
     {
+        if (await _repo.ExisteComNomeAsync(request.UsuarioId, request.Nome, ct: cancellationToken))
+            throw new ArgumentException("Já existe um devedor com esse nome.");
+
         var devedor = Devedor.Criar(request.UsuarioId, request.Nome);
         await _repo.AdicionarAsync(devedor, cancellationToken);
         await _uow.CommitAsync(cancellationToken);

@@ -149,6 +149,10 @@ public partial class ReceitasViewModel(IMediator mediator, UsuarioContexto usuar
         {
             await Shell.Current.DisplayAlert("Erro", ex.Message, "OK");
         }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Erro", "Não foi possível salvar a receita. Tente novamente.", "OK");
+        }
     }
 
     [RelayCommand]

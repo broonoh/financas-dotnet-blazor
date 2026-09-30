@@ -16,10 +16,10 @@ public class Parcela
     public static Parcela Criar(Guid despesaId, int numero, decimal valor, DateOnly dataVencimento)
     {
         if (valor <= 0)
-            throw new ArgumentException("Valor da parcela deve ser maior que zero.", nameof(valor));
+            throw new ArgumentException("Valor da parcela deve ser maior que zero.");
 
         if (numero < 1)
-            throw new ArgumentException("Número da parcela deve ser maior que zero.", nameof(numero));
+            throw new ArgumentException("Número da parcela deve ser maior que zero.");
 
         return new Parcela
         {
@@ -47,7 +47,7 @@ public class Parcela
     public void AtualizarValor(decimal novoValor)
     {
         if (novoValor <= 0)
-            throw new ArgumentException("Valor deve ser maior que zero.", nameof(novoValor));
+            throw new ArgumentException("Valor deve ser maior que zero.");
         Valor = novoValor;
     }
 

@@ -13,7 +13,7 @@ public class Devedor
     public static Devedor Criar(Guid usuarioId, string nome)
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Length < 2 || nome.Length > 100)
-            throw new ArgumentException("Nome do devedor deve ter entre 2 e 100 caracteres.", nameof(nome));
+            throw new ArgumentException("Nome do devedor deve ter entre 2 e 100 caracteres.");
 
         return new Devedor
         {
@@ -27,7 +27,7 @@ public class Devedor
     public void Atualizar(string nome)
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Length < 2 || nome.Length > 100)
-            throw new ArgumentException("Nome do devedor deve ter entre 2 e 100 caracteres.", nameof(nome));
+            throw new ArgumentException("Nome do devedor deve ter entre 2 e 100 caracteres.");
 
         Nome = nome.Trim();
     }

@@ -1,3 +1,4 @@
+using MinhasFinancas.Maui.Services;
 using MinhasFinancas.Maui.ViewModels;
 
 namespace MinhasFinancas.Maui.Views;
@@ -16,5 +17,6 @@ public partial class DashboardPage : ContentPage
     {
         base.OnAppearing();
         await _viewModel.CarregarCommand.ExecuteAsync(null);
+        await BackupReminderService.LembrarSeNecessarioAsync();
     }
 }

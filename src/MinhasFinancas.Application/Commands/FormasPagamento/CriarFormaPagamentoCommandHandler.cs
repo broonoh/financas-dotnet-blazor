@@ -18,6 +18,9 @@ public class CriarFormaPagamentoCommandHandler : IRequestHandler<CriarFormaPagam
 
     public async Task<FormaPagamentoDto> Handle(CriarFormaPagamentoCommand request, CancellationToken cancellationToken)
     {
+        if (await _repo.ExisteComNomeAsync(request.UsuarioId, request.Nome, ct: cancellationToken))
+            throw new ArgumentException("Já existe uma forma de pagamento com esse nome.");
+
         var formaPagamento = FormaPagamento.Criar(request.UsuarioId, request.Nome);
         await _repo.AdicionarAsync(formaPagamento, cancellationToken);
         await _uow.CommitAsync(cancellationToken);

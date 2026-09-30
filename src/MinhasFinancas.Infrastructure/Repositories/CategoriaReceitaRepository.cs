@@ -24,6 +24,10 @@ public class CategoriaReceitaRepository : ICategoriaReceitaRepository
             .OrderBy(c => c.Nome)
             .ToListAsync(ct);
 
+    public async Task<bool> ExisteComNomeAsync(Guid usuarioId, string nome, Guid? ignorarId = null, CancellationToken ct = default)
+        => await _context.CategoriasReceita
+            .AnyAsync(c => c.UsuarioId == usuarioId && c.Nome.ToLower() == nome.Trim().ToLower() && c.Id != ignorarId, ct);
+
     public async Task AdicionarAsync(CategoriaReceita categoria, CancellationToken ct = default)
         => await _context.CategoriasReceita.AddAsync(categoria, ct);
 

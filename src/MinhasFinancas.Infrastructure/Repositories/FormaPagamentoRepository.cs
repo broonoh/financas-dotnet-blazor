@@ -24,6 +24,10 @@ public class FormaPagamentoRepository : IFormaPagamentoRepository
             .OrderBy(f => f.Nome)
             .ToListAsync(ct);
 
+    public async Task<bool> ExisteComNomeAsync(Guid usuarioId, string nome, Guid? ignorarId = null, CancellationToken ct = default)
+        => await _context.FormasPagamento
+            .AnyAsync(f => f.UsuarioId == usuarioId && f.Nome.ToLower() == nome.Trim().ToLower() && f.Id != ignorarId, ct);
+
     public async Task AdicionarAsync(FormaPagamento formaPagamento, CancellationToken ct = default)
         => await _context.FormasPagamento.AddAsync(formaPagamento, ct);
 

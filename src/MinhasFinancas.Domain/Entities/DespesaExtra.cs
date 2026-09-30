@@ -25,10 +25,10 @@ public class DespesaExtra : Despesa
         Guid? credorId = null)
     {
         if (string.IsNullOrWhiteSpace(descricao) || descricao.Length < 3 || descricao.Length > 100)
-            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.", nameof(descricao));
+            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.");
 
         if (valor <= 0)
-            throw new ArgumentException("Valor deve ser maior que zero.", nameof(valor));
+            throw new ArgumentException("Valor deve ser maior que zero.");
 
         return new DespesaExtra
         {
@@ -57,9 +57,9 @@ public class DespesaExtra : Despesa
     public void Atualizar(string descricao, decimal valor, DateOnly dataDespesa, string categoria, string formaPagamento, DateOnly? pagaEm = null, Guid? credorId = null)
     {
         if (string.IsNullOrWhiteSpace(descricao) || descricao.Length < 3 || descricao.Length > 100)
-            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.", nameof(descricao));
+            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.");
         if (valor <= 0)
-            throw new ArgumentException("Valor deve ser maior que zero.", nameof(valor));
+            throw new ArgumentException("Valor deve ser maior que zero.");
 
         Descricao = descricao.Trim();
         ValorTotal = valor;

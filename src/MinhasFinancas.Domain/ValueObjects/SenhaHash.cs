@@ -7,7 +7,7 @@ public record SenhaHash
     public SenhaHash(string valor)
     {
         if (string.IsNullOrWhiteSpace(valor))
-            throw new ArgumentException("Hash de senha não pode ser vazio.", nameof(valor));
+            throw new ArgumentException("Hash de senha não pode ser vazio.");
 
         Valor = valor;
     }

@@ -16,10 +16,10 @@ public class ParcelaDivida
     public static ParcelaDivida Criar(Guid dividaId, int numero, decimal valor, DateOnly dataVencimento)
     {
         if (valor <= 0)
-            throw new ArgumentException("Valor da parcela deve ser maior que zero.", nameof(valor));
+            throw new ArgumentException("Valor da parcela deve ser maior que zero.");
 
         if (numero < 1)
-            throw new ArgumentException("Número da parcela deve ser maior que zero.", nameof(numero));
+            throw new ArgumentException("Número da parcela deve ser maior que zero.");
 
         return new ParcelaDivida
         {

@@ -180,6 +180,10 @@ public partial class DespesasViewModel(IMediator mediator, UsuarioContexto usuar
         {
             await Shell.Current.DisplayAlert("Erro", ex.Message, "OK");
         }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Erro", "Não foi possível salvar a despesa fixa. Tente novamente.", "OK");
+        }
     }
 
     [RelayCommand]
@@ -265,6 +269,10 @@ public partial class DespesasViewModel(IMediator mediator, UsuarioContexto usuar
         {
             await Shell.Current.DisplayAlert("Erro", ex.Message, "OK");
         }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Erro", "Não foi possível salvar a despesa extra. Tente novamente.", "OK");
+        }
     }
 
     [RelayCommand]
@@ -349,6 +357,10 @@ public partial class DespesasViewModel(IMediator mediator, UsuarioContexto usuar
         catch (Exception ex) when (ex is ArgumentException or KeyNotFoundException)
         {
             await Shell.Current.DisplayAlert("Erro", ex.Message, "OK");
+        }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Erro", "Não foi possível salvar a conta a receber. Tente novamente.", "OK");
         }
     }
 

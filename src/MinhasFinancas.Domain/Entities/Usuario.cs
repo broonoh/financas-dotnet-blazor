@@ -28,13 +28,13 @@ public class Usuario
         string? telefone = null)
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Length < 3 || nome.Length > 100)
-            throw new ArgumentException("Nome deve ter entre 3 e 100 caracteres.", nameof(nome));
+            throw new ArgumentException("Nome deve ter entre 3 e 100 caracteres.");
 
         var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
         var idade = hoje.Year - dataNascimento.Year;
         if (dataNascimento > hoje.AddYears(-idade)) idade--;
         if (idade < 18)
-            throw new ArgumentException("Usuário deve ter pelo menos 18 anos.", nameof(dataNascimento));
+            throw new ArgumentException("Usuário deve ter pelo menos 18 anos.");
 
         return new Usuario
         {
@@ -61,7 +61,7 @@ public class Usuario
     public void AtualizarPerfil(string nome, string? telefone, string? email = null, DateOnly? dataNascimento = null)
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Length < 3 || nome.Length > 100)
-            throw new ArgumentException("Nome deve ter entre 3 e 100 caracteres.", nameof(nome));
+            throw new ArgumentException("Nome deve ter entre 3 e 100 caracteres.");
 
         if (dataNascimento is DateOnly novaData)
         {
@@ -69,7 +69,7 @@ public class Usuario
             var idade = hoje.Year - novaData.Year;
             if (novaData > hoje.AddYears(-idade)) idade--;
             if (idade < 18)
-                throw new ArgumentException("Usuário deve ter pelo menos 18 anos.", nameof(dataNascimento));
+                throw new ArgumentException("Usuário deve ter pelo menos 18 anos.");
             DataNascimento = novaData;
         }
 

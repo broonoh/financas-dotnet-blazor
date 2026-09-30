@@ -26,6 +26,18 @@
     <FlyoutItem Title="📅  Resumo Mensal">
         <ShellContent ContentTemplate="{DataTemplate views:ResumoMensalPage}" Route="resumo" />
     </FlyoutItem>
+    <FlyoutItem Title="🏷️  Categorias">
+        <ShellContent ContentTemplate="{DataTemplate views:CategoriasPage}" Route="categorias" />
+    </FlyoutItem>
+    <FlyoutItem Title="🧑‍🤝‍🧑  Devedores">
+        <ShellContent ContentTemplate="{DataTemplate views:DevedoresPage}" Route="devedores" />
+    </FlyoutItem>
+    <FlyoutItem Title="🧾  Credores">
+        <ShellContent ContentTemplate="{DataTemplate views:CredoresPage}" Route="credores" />
+    </FlyoutItem>
+    <FlyoutItem Title="💳  Forma de Pagamento">
+        <ShellContent ContentTemplate="{DataTemplate views:FormasPagamentoPage}" Route="formas-pagamento" />
+    </FlyoutItem>
     <FlyoutItem Title="💵  Receitas">
         <ShellContent ContentTemplate="{DataTemplate views:ReceitasPage}" Route="receitas" />
     </FlyoutItem>
@@ -35,17 +47,8 @@
     <FlyoutItem Title="📈  Gráficos">
         <ShellContent ContentTemplate="{DataTemplate views:GraficosPage}" Route="graficos" />
     </FlyoutItem>
-    <FlyoutItem Title="🧑‍🤝‍🧑  Devedores">
-        <ShellContent ContentTemplate="{DataTemplate views:DevedoresPage}" Route="devedores" />
-    </FlyoutItem>
-    <FlyoutItem Title="🧾  Credores">
-        <ShellContent ContentTemplate="{DataTemplate views:CredoresPage}" Route="credores" />
-    </FlyoutItem>
-    <FlyoutItem Title="🏷️  Categorias">
-        <ShellContent ContentTemplate="{DataTemplate views:CategoriasPage}" Route="categorias" />
-    </FlyoutItem>
-    <FlyoutItem Title="💳  Forma de Pagamento">
-        <ShellContent ContentTemplate="{DataTemplate views:FormasPagamentoPage}" Route="formas-pagamento" />
+    <FlyoutItem Title="📖  Sobre o App">
+        <ShellContent ContentTemplate="{DataTemplate views:SobreAppPage}" Route="sobre" />
     </FlyoutItem>
     <FlyoutItem Title="👤  Meu Perfil">
         <ShellContent ContentTemplate="{DataTemplate views:PerfilPage}" Route="perfil" />

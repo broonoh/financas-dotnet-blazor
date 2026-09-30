@@ -30,10 +30,10 @@ public class Receita
         bool registrarParaProximoMes = false)
     {
         if (string.IsNullOrWhiteSpace(descricao) || descricao.Length < 3 || descricao.Length > 100)
-            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.", nameof(descricao));
+            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.");
 
         if (valor <= 0)
-            throw new ArgumentException("Valor deve ser maior que zero.", nameof(valor));
+            throw new ArgumentException("Valor deve ser maior que zero.");
 
         return new Receita
         {
@@ -51,10 +51,10 @@ public class Receita
     public void Atualizar(string descricao, decimal valor, DateOnly dataRecebimento, string categoria, bool registrarParaProximoMes)
     {
         if (string.IsNullOrWhiteSpace(descricao) || descricao.Length < 3 || descricao.Length > 100)
-            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.", nameof(descricao));
+            throw new ArgumentException("Descrição deve ter entre 3 e 100 caracteres.");
 
         if (valor <= 0)
-            throw new ArgumentException("Valor deve ser maior que zero.", nameof(valor));
+            throw new ArgumentException("Valor deve ser maior que zero.");
 
         Descricao = descricao.Trim();
         Valor = valor;

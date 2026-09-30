@@ -18,6 +18,9 @@ public class CriarCategoriaDespesaCommandHandler : IRequestHandler<CriarCategori
 
     public async Task<CategoriaDto> Handle(CriarCategoriaDespesaCommand request, CancellationToken cancellationToken)
     {
+        if (await _repo.ExisteComNomeAsync(request.UsuarioId, request.Nome, ct: cancellationToken))
+            throw new ArgumentException("Já existe uma categoria com esse nome.");
+
         var categoria = CategoriaDespesa.Criar(request.UsuarioId, request.Nome);
         await _repo.AdicionarAsync(categoria, cancellationToken);
         await _uow.CommitAsync(cancellationToken);

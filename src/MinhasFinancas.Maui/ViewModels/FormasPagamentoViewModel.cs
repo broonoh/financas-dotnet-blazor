@@ -58,6 +58,10 @@ public partial class FormasPagamentoViewModel(IMediator mediator, UsuarioContext
         {
             await Shell.Current.DisplayAlert("Erro", ex.Message, "OK");
         }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Erro", "Não foi possível salvar a forma de pagamento. Tente novamente.", "OK");
+        }
     }
 
     [RelayCommand]

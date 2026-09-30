@@ -13,7 +13,7 @@ public class FormaPagamento
     public static FormaPagamento Criar(Guid usuarioId, string nome)
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Length < 2 || nome.Length > 50)
-            throw new ArgumentException("Nome deve ter entre 2 e 50 caracteres.", nameof(nome));
+            throw new ArgumentException("Nome deve ter entre 2 e 50 caracteres.");
 
         return new FormaPagamento
         {
@@ -27,7 +27,7 @@ public class FormaPagamento
     public void Atualizar(string nome)
     {
         if (string.IsNullOrWhiteSpace(nome) || nome.Length < 2 || nome.Length > 50)
-            throw new ArgumentException("Nome deve ter entre 2 e 50 caracteres.", nameof(nome));
+            throw new ArgumentException("Nome deve ter entre 2 e 50 caracteres.");
 
         Nome = nome.Trim();
     }

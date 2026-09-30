@@ -20,6 +20,9 @@ public class AtualizarDevedorCommandHandler : IRequestHandler<AtualizarDevedorCo
         var devedor = await _repo.ObterPorIdAsync(request.Id, request.UsuarioId, cancellationToken)
             ?? throw new KeyNotFoundException("Devedor não encontrado.");
 
+        if (await _repo.ExisteComNomeAsync(request.UsuarioId, request.Nome, devedor.Id, cancellationToken))
+            throw new ArgumentException("Já existe um devedor com esse nome.");
+
         devedor.Atualizar(request.Nome);
         _repo.Atualizar(devedor);
         await _uow.CommitAsync(cancellationToken);

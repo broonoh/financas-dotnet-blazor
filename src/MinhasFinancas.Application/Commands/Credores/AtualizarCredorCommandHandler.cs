@@ -20,6 +20,9 @@ public class AtualizarCredorCommandHandler : IRequestHandler<AtualizarCredorComm
         var credor = await _repo.ObterPorIdAsync(request.Id, request.UsuarioId, cancellationToken)
             ?? throw new KeyNotFoundException("Credor não encontrado.");
 
+        if (await _repo.ExisteComNomeAsync(request.UsuarioId, request.Nome, credor.Id, cancellationToken))
+            throw new ArgumentException("Já existe um credor com esse nome.");
+
         credor.Atualizar(request.Nome);
         _repo.Atualizar(credor);
         await _uow.CommitAsync(cancellationToken);

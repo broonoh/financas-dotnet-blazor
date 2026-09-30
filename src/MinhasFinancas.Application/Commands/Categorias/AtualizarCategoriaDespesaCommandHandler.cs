@@ -20,6 +20,9 @@ public class AtualizarCategoriaDespesaCommandHandler : IRequestHandler<Atualizar
         var categoria = await _repo.ObterPorIdAsync(request.Id, request.UsuarioId, cancellationToken)
             ?? throw new KeyNotFoundException("Categoria não encontrada.");
 
+        if (await _repo.ExisteComNomeAsync(request.UsuarioId, request.Nome, categoria.Id, cancellationToken))
+            throw new ArgumentException("Já existe uma categoria com esse nome.");
+
         categoria.Atualizar(request.Nome);
         _repo.Atualizar(categoria);
         await _uow.CommitAsync(cancellationToken);

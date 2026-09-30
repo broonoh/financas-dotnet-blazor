@@ -58,6 +58,10 @@ public partial class DevedoresViewModel(IMediator mediator, UsuarioContexto usua
         {
             await Shell.Current.DisplayAlert("Erro", ex.Message, "OK");
         }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Erro", "Não foi possível salvar o devedor. Tente novamente.", "OK");
+        }
     }
 
     [RelayCommand]

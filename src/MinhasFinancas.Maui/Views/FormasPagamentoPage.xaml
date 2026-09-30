@@ -32,7 +32,7 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:FormaPagamentoDto">
                         <Border Style="{StaticResource CardStyle}" Padding="12" Margin="0,5">
-                            <Grid ColumnDefinitions="*,Auto,Auto">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                 <Label Grid.Column="0" Text="{Binding Nome}" VerticalOptions="Center" FontAttributes="Bold" />
                                 <Button Grid.Column="1" Text="Editar"
                                         Command="{Binding Source={x:Reference RaizPagina}, Path=BindingContext.EditarCommand}"

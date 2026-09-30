@@ -29,16 +29,16 @@ public class Divida
         DateOnly dataPrimeiraParcela)
     {
         if (devedorId == Guid.Empty)
-            throw new ArgumentException("Devedor é obrigatório.", nameof(devedorId));
+            throw new ArgumentException("Devedor é obrigatório.");
 
         if (string.IsNullOrWhiteSpace(descricao) || descricao.Length < 3 || descricao.Length > 200)
-            throw new ArgumentException("Descrição deve ter entre 3 e 200 caracteres.", nameof(descricao));
+            throw new ArgumentException("Descrição deve ter entre 3 e 200 caracteres.");
 
         if (valorParcela <= 0)
-            throw new ArgumentException("Valor da parcela deve ser maior que zero.", nameof(valorParcela));
+            throw new ArgumentException("Valor da parcela deve ser maior que zero.");
 
         if (quantidadeParcelas < 1 || quantidadeParcelas > 120)
-            throw new ArgumentException("Quantidade de parcelas deve ser entre 1 e 120.", nameof(quantidadeParcelas));
+            throw new ArgumentException("Quantidade de parcelas deve ser entre 1 e 120.");
 
         var divida = new Divida
         {
@@ -77,13 +77,13 @@ public class Divida
     public void Atualizar(Guid devedorId, string descricao, decimal valorParcela, int quantidadeParcelas, DateOnly dataCompra, DateOnly dataPrimeiraParcela)
     {
         if (devedorId == Guid.Empty)
-            throw new ArgumentException("Devedor é obrigatório.", nameof(devedorId));
+            throw new ArgumentException("Devedor é obrigatório.");
         if (string.IsNullOrWhiteSpace(descricao) || descricao.Length < 3 || descricao.Length > 200)
-            throw new ArgumentException("Descrição deve ter entre 3 e 200 caracteres.", nameof(descricao));
+            throw new ArgumentException("Descrição deve ter entre 3 e 200 caracteres.");
         if (valorParcela <= 0)
-            throw new ArgumentException("Valor da parcela deve ser maior que zero.", nameof(valorParcela));
+            throw new ArgumentException("Valor da parcela deve ser maior que zero.");
         if (quantidadeParcelas < 1 || quantidadeParcelas > 120)
-            throw new ArgumentException("Quantidade de parcelas deve ser entre 1 e 120.", nameof(quantidadeParcelas));
+            throw new ArgumentException("Quantidade de parcelas deve ser entre 1 e 120.");
 
         DevedorId = devedorId;
         Descricao = descricao.Trim();

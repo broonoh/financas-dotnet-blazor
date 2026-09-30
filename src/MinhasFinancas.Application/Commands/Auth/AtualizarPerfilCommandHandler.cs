@@ -15,7 +15,7 @@ public class AtualizarPerfilCommandHandler : IRequestHandler<AtualizarPerfilComm
 
         if (!string.IsNullOrWhiteSpace(request.Email) && !string.Equals(request.Email.Trim(), u.Email.Valor, StringComparison.OrdinalIgnoreCase)
             && await _repo.ExisteEmailAsync(request.Email, ct))
-            throw new ArgumentException("Este e-mail já está em uso.", nameof(request.Email));
+            throw new ArgumentException("Este e-mail já está em uso.");
 
         u.AtualizarPerfil(request.Nome, request.Telefone, request.Email, request.DataNascimento);
         _repo.Atualizar(u);

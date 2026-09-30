@@ -20,6 +20,9 @@ public class AtualizarFormaPagamentoCommandHandler : IRequestHandler<AtualizarFo
         var formaPagamento = await _repo.ObterPorIdAsync(request.Id, request.UsuarioId, cancellationToken)
             ?? throw new KeyNotFoundException("Forma de pagamento não encontrada.");
 
+        if (await _repo.ExisteComNomeAsync(request.UsuarioId, request.Nome, formaPagamento.Id, cancellationToken))
+            throw new ArgumentException("Já existe uma forma de pagamento com esse nome.");
+
         formaPagamento.Atualizar(request.Nome);
         _repo.Atualizar(formaPagamento);
         await _uow.CommitAsync(cancellationToken);

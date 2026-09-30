@@ -86,6 +86,10 @@ public partial class CategoriasViewModel(IMediator mediator, UsuarioContexto usu
         {
             await Shell.Current.DisplayAlert("Erro", ex.Message, "OK");
         }
+        catch (Exception)
+        {
+            await Shell.Current.DisplayAlert("Erro", "Não foi possível salvar a categoria. Tente novamente.", "OK");
+        }
     }
 
     [RelayCommand]

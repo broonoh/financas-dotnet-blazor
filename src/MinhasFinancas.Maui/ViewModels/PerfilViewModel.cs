@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MediatR;
 using Microsoft.Data.Sqlite;
+using Microsoft.Maui.ApplicationModel.DataTransfer;
 using MinhasFinancas.Application.Commands.Auth;
 using MinhasFinancas.Application.Queries;
 using MinhasFinancas.Maui.Services;
@@ -44,6 +45,7 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
             DataNascimento = perfil.DataNascimento.ToDateTime(TimeOnly.MinValue);
             Telefone = perfil.Telefone;
             DataCadastro = perfil.DataCadastro.ToLocalTime().ToString("dd/MM/yyyy");
+            AtualizarUltimoBackupTexto();
         }
         finally { Carregando = false; }
     }
@@ -80,16 +82,49 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
     [ObservableProperty]
     private bool restaurando;
 
+    [ObservableProperty]
+    private string ultimoBackupTexto = string.Empty;
+
+    private void AtualizarUltimoBackupTexto()
+    {
+        var ultimoBackup = BackupReminderService.ObterUltimoBackupUtc();
+        UltimoBackupTexto = ultimoBackup is null
+            ? "Você ainda não fez nenhum backup."
+            : $"Último backup: {ultimoBackup.Value.ToLocalTime():dd/MM/yyyy HH:mm}";
+    }
+
     /// <summary>
     /// Gera uma cópia do banco local usando a API nativa de backup do SQLite (segura mesmo
-    /// com o banco em uso pelo restante do app) e deixa o usuário escolher onde salvá-la —
-    /// inclusive o Google Drive, pelo seletor nativo do Android.
+    /// com o banco em uso pelo restante do app) e entrega para o usuário compartilhar com
+    /// qualquer app — Google Drive, e-mail, WhatsApp etc. — pela folha de compartilhamento
+    /// nativa do Android.
     /// </summary>
+    /// <remarks>
+    /// Antes isso usava CommunityToolkit.Maui.Storage.FileSaver ("Salvar como"), mas esse
+    /// plugin tem um bug conhecido ao gravar em provedores só-nuvem como o Google Drive: o
+    /// arquivo era criado com 0 bytes, e mesmo assim ainda falhava ao tentar resolver um
+    /// caminho absoluto para devolver no resultado. Compartilhar o arquivo evita isso por
+    /// completo — o app de destino (o próprio Drive) recebe os bytes e faz o upload com o
+    /// código dele, testado e mantido pelo Google, em vez de depender de um write genérico
+    /// via Storage Access Framework.
+    /// </remarks>
     [RelayCommand]
     private async Task FazerBackupAsync()
     {
         FazendoBackup = true;
-        var tempPath = Path.Combine(FileSystem.CacheDirectory, $"backup_temp_{Guid.NewGuid():N}.db3");
+
+        // Limpa backups temporários de tentativas anteriores. Não apagamos o arquivo desta
+        // tentativa logo após compartilhar porque o app de destino (ex.: Drive) pode lê-lo
+        // de forma assíncrona depois que RequestAsync retorna — apagar cedo demais é o que
+        // causava o backup de 0 bytes.
+        try
+        {
+            foreach (var antigo in Directory.EnumerateFiles(FileSystem.CacheDirectory, "minhas_financas_backup_*.db3"))
+                File.Delete(antigo);
+        }
+        catch { /* limpeza é best-effort */ }
+
+        var tempPath = Path.Combine(FileSystem.CacheDirectory, $"minhas_financas_backup_{DateTime.Now:yyyyMMdd_HHmmss}.db3");
         try
         {
             using (var origem = new SqliteConnection($"Data Source={LocalBootstrap.CaminhoBanco}"))
@@ -100,15 +135,14 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
                 origem.BackupDatabase(destino);
             }
 
-            using var stream = File.OpenRead(tempPath);
-            var nomeArquivo = $"minhas_financas_backup_{DateTime.Now:yyyyMMdd_HHmmss}.db3";
-            var resultado = await FileSaver.Default.SaveAsync(nomeArquivo, stream, CancellationToken.None);
+            await Share.Default.RequestAsync(new ShareFileRequest
+            {
+                Title = "Salvar backup do Finanças",
+                File = new ShareFile(tempPath)
+            });
 
-            if (resultado.IsSuccessful)
-                await Shell.Current.DisplayAlert("Backup concluído",
-                    "Backup salvo com sucesso. Escolha o Google Drive ao salvar para manter uma cópia protegida caso o aparelho seja perdido, roubado ou quebre.", "OK");
-            else if (resultado.Exception is not null)
-                await Shell.Current.DisplayAlert("Erro", $"Não foi possível salvar o backup: {resultado.Exception.Message}", "OK");
+            BackupReminderService.RegistrarBackupRealizado();
+            AtualizarUltimoBackupTexto();
         }
         catch (Exception ex)
         {
@@ -116,7 +150,6 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
         }
         finally
         {
-            if (File.Exists(tempPath)) File.Delete(tempPath);
             FazendoBackup = false;
         }
     }
