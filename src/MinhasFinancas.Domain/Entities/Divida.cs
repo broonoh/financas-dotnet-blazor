@@ -95,4 +95,27 @@ public class Divida
     }
 
     public void Encerrar() => Ativa = false;
+
+    /// <summary>Reconstrói uma dívida a partir de um backup, preservando Id, datas e parcelas originais.</summary>
+    public static Divida Reconstruir(
+        Guid id, Guid usuarioId, Guid devedorId, string descricao, decimal valorTotal, int quantidadeParcelas,
+        DateOnly dataCompra, DateOnly dataPrimeiraParcela, bool ativa, DateTime dataCriacao, IEnumerable<ParcelaDivida> parcelas)
+    {
+        var divida = new Divida
+        {
+            Id = id,
+            UsuarioId = usuarioId,
+            DevedorId = devedorId,
+            Descricao = descricao,
+            ValorTotal = valorTotal,
+            QuantidadeParcelas = quantidadeParcelas,
+            DataCompra = dataCompra,
+            DataPrimeiraParcela = dataPrimeiraParcela,
+            Ativa = ativa,
+            DataCriacao = dataCriacao
+        };
+
+        divida._parcelas.AddRange(parcelas);
+        return divida;
+    }
 }

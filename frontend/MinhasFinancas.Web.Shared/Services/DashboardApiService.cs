@@ -176,6 +176,11 @@ public class DashboardApiService
     public Task<(bool Sucesso, string? Erro)> AtualizarPerfilAsync(object payload)
         => SafeSendAsync(() => _http.PutAsJsonAsync("api/perfil", payload), "Erro ao atualizar perfil.");
 
+    public Task<(bool Sucesso, string? Erro)> AlterarSenhaAsync(string senhaAtual, string novaSenha)
+        => SafeSendAsync(
+            () => _http.PutAsJsonAsync("api/perfil/senha", new { SenhaAtual = senhaAtual, NovaSenha = novaSenha }),
+            "Erro ao alterar senha.");
+
     public Task<List<CategoriaDto>?> ListarCategoriasReceitaAsync()
         => SafeGetAsync<List<CategoriaDto>>("api/categorias/receita");
 
@@ -199,6 +204,25 @@ public class DashboardApiService
 
     public Task<(bool Sucesso, string? Erro)> ExcluirCategoriaDespesaAsync(Guid id)
         => SafeSendAsync(() => _http.DeleteAsync($"api/categorias/despesa/{id}"), "Erro ao excluir categoria.");
+
+    public async Task<byte[]?> DownloadBackupAsync()
+    {
+        try
+        {
+            var response = await _http.GetAsync("api/backup");
+            if (!response.IsSuccessStatusCode) return null;
+            return await response.Content.ReadAsByteArrayAsync();
+        }
+        catch (Exception ex) when (EhFalhaDeConexao(ex))
+        {
+            return null;
+        }
+    }
+
+    public Task<(bool Sucesso, string? Erro)> RestaurarBackupAsync(string jsonBackup)
+        => SafeSendAsync(
+            () => _http.PostAsync("api/backup/restaurar", new StringContent(jsonBackup, System.Text.Encoding.UTF8, "application/json")),
+            "Erro ao restaurar backup. Verifique se o arquivo é um backup válido.");
 
     public async Task<byte[]?> DownloadReceitasPdfAsync(int? ano = null, int? mes = null)
     {

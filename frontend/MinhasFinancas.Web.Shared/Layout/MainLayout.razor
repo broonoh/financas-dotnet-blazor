@@ -30,18 +30,15 @@
                     <MudNavLink Href="/dashboard" Icon="@Icons.Material.Filled.Dashboard">Dashboard</MudNavLink>
                     <MudNavLink Href="/parcelas" Icon="@Icons.Material.Filled.CreditCard">Parcelas</MudNavLink>
                     <MudNavLink Href="/resumo-mensal" Icon="@Icons.Material.Filled.CalendarMonth">Resumo Mensal</MudNavLink>
-                    <MudNavLink Href="/receitas" Icon="@Icons.Material.Filled.AttachMoney">Receitas</MudNavLink>
-                    <MudNavLink Href="/despesas" Icon="@Icons.Material.Filled.MoneyOff">Despesas</MudNavLink>
+                    <MudNavLink Href="/categorias" Icon="@Icons.Material.Filled.Category">Categorias</MudNavLink>
                     <MudNavLink Href="/devedores" Icon="@Icons.Material.Filled.PersonPin">Devedores</MudNavLink>
                     <MudNavLink Href="/credores" Icon="@Icons.Material.Filled.PersonPinCircle">Credores</MudNavLink>
+                    <MudNavLink Href="/formas-pagamento" Icon="@Icons.Material.Filled.Payments">Forma de Pagamento</MudNavLink>
+                    <MudNavLink Href="/receitas" Icon="@Icons.Material.Filled.AttachMoney">Receitas</MudNavLink>
+                    <MudNavLink Href="/despesas" Icon="@Icons.Material.Filled.MoneyOff">Despesas</MudNavLink>
                     <MudNavLink Href="/graficos" Icon="@Icons.Material.Filled.BarChart">Gráficos</MudNavLink>
-                    <MudNavGroup Title="Categorias" Icon="@Icons.Material.Filled.Category" Expanded="false">
-                        <MudNavLink Href="/categorias/receita" Icon="@Icons.Material.Filled.TrendingUp">Cat. Receita</MudNavLink>
-                        <MudNavLink Href="/categorias/despesa" Icon="@Icons.Material.Filled.TrendingDown">Cat. Despesa</MudNavLink>
-                        <MudNavLink Href="/formas-pagamento" Icon="@Icons.Material.Filled.Payments">Forma de Pagamento</MudNavLink>
-                    </MudNavGroup>
-                    <MudNavLink Href="/perfil" Icon="@Icons.Material.Filled.Person">Meu Perfil</MudNavLink>
                     <MudNavLink Href="/sobre" Icon="@Icons.Material.Filled.MenuBook">Sobre o App</MudNavLink>
+                    <MudNavLink Href="/perfil" Icon="@Icons.Material.Filled.Person">Meu Perfil</MudNavLink>
                 </MudNavMenu>
             </MudDrawer>
 
@@ -61,6 +58,7 @@
     </NotAuthorized>
 </AuthorizeView>
 
+@implements IDisposable
 @code {
     private bool _drawerOpen = true;
     private string? _nomeUsuario;
@@ -68,6 +66,13 @@
     protected override async Task OnInitializedAsync()
     {
         _nomeUsuario = await _authStateProvider.ObterNomeAsync();
+        _authStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+    }
+
+    private async void OnAuthenticationStateChanged(Task<AuthenticationState> task)
+    {
+        _nomeUsuario = await _authStateProvider.ObterNomeAsync();
+        await InvokeAsync(StateHasChanged);
     }
 
     private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
@@ -76,5 +81,10 @@
     {
         await _authStateProvider.MarcarComoDesautenticado();
         Nav.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        _authStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
     }
 }

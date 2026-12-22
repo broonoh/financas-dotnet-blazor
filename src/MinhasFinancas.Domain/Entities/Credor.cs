@@ -31,4 +31,8 @@ public class Credor
 
         Nome = nome.Trim();
     }
+
+    /// <summary>Reconstrói um credor a partir de um backup, preservando Id e data original.</summary>
+    public static Credor Reconstruir(Guid id, Guid usuarioId, string nome, DateTime dataCriacao) =>
+        new() { Id = id, UsuarioId = usuarioId, Nome = nome, DataCriacao = dataCriacao };
 }

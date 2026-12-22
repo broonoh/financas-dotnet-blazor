@@ -49,7 +49,7 @@
             <Border Style="{StaticResource CardStyle}" Padding="18">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="☁️ Backup dos Dados" FontSize="18" FontAttributes="Bold" TextColor="#4F46E5" />
-                    <Label Text="Salve uma cópia do seu banco de dados no Google Drive (ou onde preferir) para não perder as informações caso o aparelho quebre, seja perdido ou roubado."
+                    <Label Text="Salve uma cópia do seu banco de dados no Google Drive (ou onde preferir) para não perder as informações caso o aparelho quebre, seja perdido ou roubado. Além do seu próprio backup (.db3), também é possível restaurar um backup (.json) feito na versão Web."
                            FontSize="12" TextColor="#64748B" />
                     <Label Text="{Binding UltimoBackupTexto}" FontSize="12" FontAttributes="Bold" TextColor="#2E7D32" />
 

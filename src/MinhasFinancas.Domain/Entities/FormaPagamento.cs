@@ -31,4 +31,8 @@ public class FormaPagamento
 
         Nome = nome.Trim();
     }
+
+    /// <summary>Reconstrói uma forma de pagamento a partir de um backup, preservando Id e data original.</summary>
+    public static FormaPagamento Reconstruir(Guid id, Guid usuarioId, string nome, DateTime dataCriacao) =>
+        new() { Id = id, UsuarioId = usuarioId, Nome = nome, DataCriacao = dataCriacao };
 }

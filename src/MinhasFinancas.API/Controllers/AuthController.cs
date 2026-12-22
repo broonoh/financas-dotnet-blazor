@@ -103,6 +103,31 @@ public class AuthController : ControllerBase
         }
     }
 
+    [HttpPost("redefinir-senha")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(429)]
+    public async Task<IActionResult> RedefinirSenha([FromBody] RedefinirSenhaRequest req, CancellationToken ct)
+    {
+        if (_loginAttempts.EstaBloqueado(req.Email))
+        {
+            var tempoRestante = _loginAttempts.TempoRestanteBloqueio(req.Email);
+            return StatusCode(429, new { message = $"Muitas tentativas. Tente novamente em {tempoRestante?.Minutes} minutos." });
+        }
+
+        try
+        {
+            await _mediator.Send(new RedefinirSenhaCommand(req.Email, req.DataNascimento, req.NovaSenha), ct);
+            _loginAttempts.LimparTentativas(req.Email);
+            return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            _loginAttempts.RegistrarTentativaFalha(req.Email);
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [Authorize]
     [HttpPost("logout")]
     [ProducesResponseType(204)]
@@ -122,3 +147,5 @@ public class AuthController : ControllerBase
         return Guid.TryParse(claim, out var id) ? id : null;
     }
 }
+
+public record RedefinirSenhaRequest(string Email, DateOnly? DataNascimento, string NovaSenha);

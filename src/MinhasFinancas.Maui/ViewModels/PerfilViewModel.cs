@@ -5,6 +5,8 @@ using MediatR;
 using Microsoft.Data.Sqlite;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using MinhasFinancas.Application.Commands.Auth;
+using MinhasFinancas.Application.Commands.Backup;
+using MinhasFinancas.Application.DTOs;
 using MinhasFinancas.Application.Queries;
 using MinhasFinancas.Maui.Services;
 
@@ -155,8 +157,9 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
     }
 
     /// <summary>
-    /// Restaura o banco local a partir de um arquivo de backup escolhido pelo usuário
-    /// (ex.: salvo anteriormente no Google Drive e baixado para o aparelho).
+    /// Restaura os dados a partir de um arquivo de backup escolhido pelo usuário, aceitando
+    /// os dois formatos: <c>.db3</c> (cópia do banco local, gerada por este app) e
+    /// <c>.json</c> (gerado por este app ou pela versão Web — mesmo formato nos dois).
     /// </summary>
     [RelayCommand]
     private async Task RestaurarBackupAsync()
@@ -164,7 +167,7 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
         FileResult? arquivo;
         try
         {
-            arquivo = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Selecione o arquivo de backup (.db3)" });
+            arquivo = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Selecione o arquivo de backup (.db3 ou .json)" });
         }
         catch (Exception ex)
         {
@@ -173,6 +176,8 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
         }
         if (arquivo is null) return;
 
+        var ehJson = Path.GetExtension(arquivo.FileName).Equals(".json", StringComparison.OrdinalIgnoreCase);
+
         var confirmar = await Shell.Current.DisplayAlert(
             "Restaurar backup",
             "Isso vai substituir TODOS os dados atuais do aplicativo pelos dados do arquivo selecionado. Esta ação não pode ser desfeita. Deseja continuar?",
@@ -180,20 +185,12 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
         if (!confirmar) return;
 
         Restaurando = true;
-        var tempPath = Path.Combine(FileSystem.CacheDirectory, $"restore_temp_{Guid.NewGuid():N}.db3");
         try
         {
-            await using (var origemStream = await arquivo.OpenReadAsync())
-            await using (var tempFile = File.Create(tempPath))
-                await origemStream.CopyToAsync(tempFile);
-
-            using (var origem = new SqliteConnection($"Data Source={tempPath}"))
-            using (var destino = new SqliteConnection($"Data Source={LocalBootstrap.CaminhoBanco}"))
-            {
-                origem.Open();
-                destino.Open();
-                origem.BackupDatabase(destino);
-            }
+            if (ehJson)
+                await RestaurarDeJsonAsync(arquivo);
+            else
+                await RestaurarDeDb3Async(arquivo);
 
             await Shell.Current.DisplayAlert("Backup restaurado",
                 "Os dados foram restaurados. Feche e abra o aplicativo novamente para ver as informações atualizadas.", "OK");
@@ -204,8 +201,40 @@ public partial class PerfilViewModel(IMediator mediator, UsuarioContexto usuario
         }
         finally
         {
-            if (File.Exists(tempPath)) File.Delete(tempPath);
             Restaurando = false;
+        }
+    }
+
+    private async Task RestaurarDeJsonAsync(FileResult arquivo)
+    {
+        await using var origemStream = await arquivo.OpenReadAsync();
+        using var leitor = new StreamReader(origemStream);
+        var json = await leitor.ReadToEndAsync();
+
+        var backup = System.Text.Json.JsonSerializer.Deserialize<BackupDto>(json)
+            ?? throw new InvalidOperationException("Arquivo de backup inválido ou vazio.");
+
+        await mediator.Send(new RestaurarBackupCommand(usuario.UsuarioId, backup));
+    }
+
+    private async Task RestaurarDeDb3Async(FileResult arquivo)
+    {
+        var tempPath = Path.Combine(FileSystem.CacheDirectory, $"restore_temp_{Guid.NewGuid():N}.db3");
+        try
+        {
+            await using (var origemStream = await arquivo.OpenReadAsync())
+            await using (var tempFile = File.Create(tempPath))
+                await origemStream.CopyToAsync(tempFile);
+
+            using var origem = new SqliteConnection($"Data Source={tempPath}");
+            using var destino = new SqliteConnection($"Data Source={LocalBootstrap.CaminhoBanco}");
+            origem.Open();
+            destino.Open();
+            origem.BackupDatabase(destino);
+        }
+        finally
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
         }
     }
 }

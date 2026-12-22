@@ -43,4 +43,17 @@ public class ParcelaDivida
         Paga = false;
         DataPagamento = null;
     }
+
+    /// <summary>Reconstrói uma parcela de dívida a partir de um backup, preservando Id e status original.</summary>
+    public static ParcelaDivida Reconstruir(Guid id, Guid dividaId, int numero, decimal valor, DateOnly dataVencimento, bool paga, DateOnly? dataPagamento) =>
+        new()
+        {
+            Id = id,
+            DividaId = dividaId,
+            Numero = numero,
+            Valor = valor,
+            DataVencimento = dataVencimento,
+            Paga = paga,
+            DataPagamento = dataPagamento
+        };
 }

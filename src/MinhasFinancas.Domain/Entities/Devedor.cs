@@ -31,4 +31,8 @@ public class Devedor
 
         Nome = nome.Trim();
     }
+
+    /// <summary>Reconstrói um devedor a partir de um backup, preservando Id e data original.</summary>
+    public static Devedor Reconstruir(Guid id, Guid usuarioId, string nome, DateTime dataCriacao) =>
+        new() { Id = id, UsuarioId = usuarioId, Nome = nome, DataCriacao = dataCriacao };
 }

@@ -1,20 +1,11 @@
-@page "/categorias/despesa"
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
-@using MinhasFinancas.Web.Services
 @using MinhasFinancas.Web.Models
-@inject DashboardApiService ApiService
 
-<MudText Typo="Typo.h4" Class="mb-1">Categorias de Despesa</MudText>
-<MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
-    Gerencie as categorias disponíveis ao cadastrar despesas.
-</MudText>
-
-<MudPaper Elevation="2" Class="pa-4 mb-4">
+<MudPaper Elevation="2" Class="pa-4 mb-4 mt-4">
     <MudText Typo="Typo.h6" Class="mb-3">@(_editandoId == null ? "Nova Categoria" : "Editar Categoria")</MudText>
     <MudGrid>
         <MudItem xs="12" md="6">
             <MudTextField @bind-Value="_nome" Label="Nome" Variant="Variant.Outlined" FullWidth="true"
-                          Placeholder="Ex: Academia, Streaming, Pet..." />
+                          Placeholder="@PlaceholderNome" />
         </MudItem>
         <MudItem xs="12" Class="d-flex align-center gap-2">
             @if (!string.IsNullOrEmpty(_erro))
@@ -33,13 +24,13 @@
     </MudGrid>
 </MudPaper>
 
-@if (_carregando)
+@if (Carregando)
 {
     <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
 }
-else if (_categorias?.Count > 0)
+else if (Categorias?.Count > 0)
 {
-    <MudTable Items="_categorias" Hover="true" Striped="true" Dense="true" Breakpoint="Breakpoint.Xs" HorizontalScrollbar="true">
+    <MudTable Items="Categorias" Hover="true" Striped="true" Dense="true" Breakpoint="Breakpoint.Xs" HorizontalScrollbar="true">
         <HeaderContent>
             <MudTh>Nome</MudTh>
             <MudTh>Criado em</MudTh>
@@ -64,31 +55,26 @@ else if (_categorias?.Count > 0)
         </RowTemplate>
     </MudTable>
 }
-else if (!_carregando)
+else if (!Carregando)
 {
     <MudAlert Severity="Severity.Info">Nenhuma categoria cadastrada. Adicione a primeira acima.</MudAlert>
 }
 
 @code {
-    private List<CategoriaDto>? _categorias;
-    private bool _carregando = true;
+    [Parameter] public string Tipo { get; set; } = string.Empty;
+    [Parameter] public List<CategoriaDto>? Categorias { get; set; }
+    [Parameter] public bool Carregando { get; set; }
+    [Parameter] public string PlaceholderNome { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnCarregar { get; set; }
+    [Parameter] public Func<string, Task<(bool Sucesso, string? Erro)>> OnCriar { get; set; } = null!;
+    [Parameter] public Func<Guid, string, Task<(bool Sucesso, string? Erro)>> OnAtualizar { get; set; } = null!;
+    [Parameter] public Func<Guid, Task> OnExcluir { get; set; } = null!;
+
     private bool _salvando;
     private string _erro = string.Empty;
     private Guid? _excluindoId;
     private Guid? _editandoId;
     private string _nome = string.Empty;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await Carregar();
-    }
-
-    private async Task Carregar()
-    {
-        _carregando = true;
-        _categorias = await ApiService.ListarCategoriasDespesaAsync() ?? [];
-        _carregando = false;
-    }
 
     private void IniciarEdicao(CategoriaDto cat)
     {
@@ -118,16 +104,16 @@ else if (!_carregando)
         string? erro;
 
         if (_editandoId == null)
-            (sucesso, erro) = await ApiService.CriarCategoriaDespesaAsync(_nome.Trim());
+            (sucesso, erro) = await OnCriar(_nome.Trim());
         else
-            (sucesso, erro) = await ApiService.AtualizarCategoriaDespesaAsync(_editandoId.Value, _nome.Trim());
+            (sucesso, erro) = await OnAtualizar(_editandoId.Value, _nome.Trim());
 
         _salvando = false;
 
         if (sucesso)
         {
             Cancelar();
-            await Carregar();
+            await OnCarregar.InvokeAsync();
         }
         else
         {
@@ -138,8 +124,8 @@ else if (!_carregando)
     private async Task Excluir(Guid id)
     {
         _excluindoId = id;
-        await ApiService.ExcluirCategoriaDespesaAsync(id);
+        await OnExcluir(id);
         _excluindoId = null;
-        await Carregar();
+        await OnCarregar.InvokeAsync();
     }
 }

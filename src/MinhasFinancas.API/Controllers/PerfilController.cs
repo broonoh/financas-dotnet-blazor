@@ -37,6 +37,22 @@ public class PerfilController : ControllerBase
         catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
     }
 
+    [HttpPut("senha")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(400)]
+    public async Task<IActionResult> AlterarSenha([FromBody] AlterarSenhaRequest req, CancellationToken ct)
+    {
+        var id = ObterUsuarioId();
+        if (id == null) return Unauthorized();
+        try
+        {
+            await _mediator.Send(new AlterarSenhaCommand(id.Value, req.SenhaAtual, req.NovaSenha), ct);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+    }
+
     private Guid? ObterUsuarioId()
     {
         var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -45,3 +61,4 @@ public class PerfilController : ControllerBase
 }
 
 public record AtualizarPerfilRequest(string Nome, string? Telefone);
+public record AlterarSenhaRequest(string SenhaAtual, string NovaSenha);

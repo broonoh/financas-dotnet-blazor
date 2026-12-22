@@ -31,7 +31,7 @@ builder.Services.AddMudServices();
 
 // Fluxor (State Management)
 builder.Services.AddFluxor(options =>
-    options.ScanAssemblies(typeof(Program).Assembly));
+    options.ScanAssemblies(typeof(App).Assembly));
 
 // Authorization
 builder.Services.AddAuthorizationCore();

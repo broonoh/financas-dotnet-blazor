@@ -80,5 +80,7 @@ public class Usuario
         Telefone = telefone?.Trim();
     }
 
+    public void DefinirSenha(string novaSenhaHash) => SenhaHash = new SenhaHash(novaSenhaHash);
+
     public void Desativar() => Ativo = false;
 }

@@ -1,9 +1,10 @@
 # 💰 Minhas Finanças
 
-> Aplicação de gestão financeira pessoal — controle de receitas, despesas, dívidas e parcelas, disponível como app web e como app nativo Android.
+> Aplicação de gestão financeira pessoal — controle de receitas, despesas, dívidas e parcelas, disponível como app web, app desktop (Windows/Linux/macOS) e app nativo Android.
 
 ![.NET](https://img.shields.io/badge/.NET-9.0-512BD4?style=flat-square&logo=dotnet)
 ![Blazor](https://img.shields.io/badge/Blazor-WASM-512BD4?style=flat-square&logo=blazor)
+![Photino](https://img.shields.io/badge/Photino.Blazor-Desktop-512BD4?style=flat-square&logo=dotnet)
 ![MAUI](https://img.shields.io/badge/.NET%20MAUI-Android-512BD4?style=flat-square&logo=dotnet)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=flat-square&logo=postgresql)
 ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?style=flat-square&logo=sqlite)
@@ -12,14 +13,15 @@
 
 ---
 
-## 📱 Duas versões, um mesmo domínio
+## 📱 Três versões, um mesmo domínio
 
 | Versão | Onde roda | Banco | Login |
 |---|---|---|---|
 | **Web** (Blazor WebAssembly) | Navegador, via Docker/Nginx | PostgreSQL (servidor) | E-mail + senha (JWT) |
+| **Desktop** (Photino.Blazor) | Janela nativa — Windows, Linux ou macOS | PostgreSQL (servidor, via API) | E-mail + senha (JWT) |
 | **MAUI** (.NET MAUI/Android) | Tablet/celular, offline | SQLite local, um banco por aparelho | Sem login — usuário único do aparelho |
 
-As duas versões reaproveitam exatamente as mesmas camadas `Domain`, `Application` e `Infrastructure` — o app MAUI usa o `MediatR` diretamente, sem depender da API/HTTP, e persiste tudo localmente no aparelho, sem exigir conexão com o servidor.
+Web e Desktop compartilham 100% das telas e da lógica de UI através da Razor Class Library `frontend/MinhasFinancas.Web.Shared` — qualquer funcionalidade nova aparece automaticamente nas duas versões. As três versões reaproveitam exatamente as mesmas camadas `Domain`, `Application` e `Infrastructure` — o app MAUI usa o `MediatR` diretamente, sem depender da API/HTTP, e persiste tudo localmente no aparelho, sem exigir conexão com o servidor.
 
 ---
 
@@ -52,11 +54,17 @@ src/
 ├── MinhasFinancas.Application/     # Commands, Queries (CQRS), DTOs, Validators
 ├── MinhasFinancas.Infrastructure/  # EF Core, repositórios, migrações, autenticação
 │                                     (dois providers: Npgsql para a API, Sqlite para o MAUI)
-├── MinhasFinancas.API/             # Controllers, middlewares, configuração (versão web)
+├── MinhasFinancas.API/             # Controllers, middlewares, configuração (versão web/desktop)
+├── MinhasFinancas.Desktop/         # Host nativo (Photino.Blazor) — reaproveita o Web.Shared
 └── MinhasFinancas.Maui/            # App nativo Android (.NET MAUI + MVVM), 100% offline
+
+frontend/
+├── MinhasFinancas.Web/             # Host Blazor WebAssembly (navegador)
+└── MinhasFinancas.Web.Shared/      # Razor Class Library — Pages/Layout/Services/Store
+                                      compartilhados entre Web e Desktop
 ```
 
-### Fluxo de dados — Web
+### Fluxo de dados — Web e Desktop
 
 ```
 Controller → MediatR → Command/QueryHandler → Repository → PostgreSQL
@@ -88,6 +96,11 @@ Page (XAML) → ViewModel (MVVM) → MediatR → Command/QueryHandler → Reposi
 - **Blazor WebAssembly** (.NET 9)
 - **MudBlazor 8** — componentes Material Design
 - **Fluxor 6** — gerenciamento de estado (Flux/Redux)
+
+### App Desktop (Windows/Linux/macOS)
+- **Photino.Blazor** — janela nativa leve (WebView2 no Windows, WebKitGTK no Linux, WebKit no macOS)
+- Reaproveita 100% das `Pages`/`Services`/`Store` da Razor Class Library `MinhasFinancas.Web.Shared`
+- Conecta na mesma API (PostgreSQL) usada pela versão Web
 
 ### App Android (.NET MAUI)
 - **.NET MAUI** (`net9.0-android`) + **CommunityToolkit.Mvvm** — MVVM com `ObservableObject`/`RelayCommand`
@@ -122,7 +135,7 @@ docker compose up -d
 |---|---|
 | Frontend | http://localhost:80 |
 | API | http://localhost:5090 |
-| PostgreSQL | localhost:5432 |
+| PostgreSQL | localhost:5435 |
 
 ### ⚙️  Localmente
 
@@ -143,6 +156,29 @@ dotnet run
 
 ```bash
 dotnet test
+```
+
+---
+
+## 🖥️  Como Rodar — Versão Desktop
+
+App nativo (janela própria, sem navegador) que roda em **Windows, Linux ou macOS** com o mesmo código — usa [Photino.Blazor](https://github.com/tryphotino/photino.Blazor). Precisa da API rodando (local ou via Docker, veja acima).
+
+```bash
+cd src/MinhasFinancas.Desktop
+dotnet run
+```
+
+Por padrão conecta em `http://localhost:5000/`. Para apontar para outra API, defina a variável de ambiente antes de rodar:
+
+```bash
+MINHASFINANCAS_API_URL="http://localhost:5000/" dotnet run
+```
+
+Para gerar um executável standalone (sem precisar do SDK instalado na máquina de destino):
+
+```bash
+dotnet publish -c Release -r linux-x64 --self-contained   # ou win-x64 / osx-x64
 ```
 
 ---
@@ -179,7 +215,7 @@ Crie o arquivo `src/MinhasFinancas.API/appsettings.Development.json`:
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=minhasfinancas;Username=postgres;Password=sua_senha"
+    "DefaultConnection": "Host=localhost;Port=5435;Database=minhasfinancas;Username=postgres;Password=sua_senha"
   },
   "Jwt": {
     "SecretKey": "sua_chave_secreta_minima_32_caracteres",
@@ -207,9 +243,11 @@ financas/
 │   ├── MinhasFinancas.Application/
 │   ├── MinhasFinancas.Infrastructure/
 │   ├── MinhasFinancas.API/
+│   ├── MinhasFinancas.Desktop/      # App Desktop (Photino.Blazor)
 │   └── MinhasFinancas.Maui/        # App Android (.NET MAUI)
 ├── frontend/
-│   └── MinhasFinancas.Web/
+│   ├── MinhasFinancas.Web/         # Host Blazor WebAssembly
+│   └── MinhasFinancas.Web.Shared/  # RCL compartilhada (Web + Desktop)
 ├── tests/
 │   ├── MinhasFinancas.Tests.Unit/
 │   └── MinhasFinancas.Tests.Integration/

@@ -31,4 +31,8 @@ public class CategoriaReceita
 
         Nome = nome.Trim();
     }
+
+    /// <summary>Reconstrói uma categoria de receita a partir de um backup, preservando Id e data original.</summary>
+    public static CategoriaReceita Reconstruir(Guid id, Guid usuarioId, string nome, DateTime dataCriacao) =>
+        new() { Id = id, UsuarioId = usuarioId, Nome = nome, DataCriacao = dataCriacao };
 }

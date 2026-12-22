@@ -50,4 +50,20 @@ public class AuthApiService
         var response = await _http.PostAsJsonAsync("api/auth/refresh", new { UsuarioId = usuarioId, RefreshToken = refreshToken });
         return response.IsSuccessStatusCode;
     }
+
+    public async Task<(bool Sucesso, string? Erro)> RedefinirSenhaAsync(string email, DateOnly? dataNascimento, string novaSenha)
+    {
+        var response = await _http.PostAsJsonAsync("api/auth/redefinir-senha", new { Email = email, DataNascimento = dataNascimento, NovaSenha = novaSenha });
+        if (response.IsSuccessStatusCode) return (true, null);
+
+        try
+        {
+            var body = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+            return (false, body?.Message ?? "Não foi possível redefinir a senha.");
+        }
+        catch
+        {
+            return (false, "Não foi possível redefinir a senha.");
+        }
+    }
 }

@@ -52,4 +52,17 @@ public class Parcela
     }
 
     public void AtualizarDataVencimento(DateOnly novaData) => DataVencimento = novaData;
+
+    /// <summary>Reconstrói uma parcela a partir de um backup, preservando Id e status original.</summary>
+    public static Parcela Reconstruir(Guid id, Guid despesaId, int numero, decimal valor, DateOnly dataVencimento, bool paga, DateOnly? dataPagamento) =>
+        new()
+        {
+            Id = id,
+            DespesaId = despesaId,
+            Numero = numero,
+            Valor = valor,
+            DataVencimento = dataVencimento,
+            Paga = paga,
+            DataPagamento = dataPagamento
+        };
 }

@@ -68,4 +68,18 @@ public class Receita
         var inicioMes = new DateOnly(dataRecebimento.Year, dataRecebimento.Month, 1);
         return registrarParaProximoMes ? inicioMes.AddMonths(1) : inicioMes;
     }
+
+    /// <summary>Reconstrói uma receita a partir de um backup, preservando Id e datas originais.</summary>
+    public static Receita Reconstruir(Guid id, Guid usuarioId, string descricao, decimal valor, DateOnly dataRecebimento, string categoria, DateOnly mesReferencia, DateTime dataCriacao) =>
+        new()
+        {
+            Id = id,
+            UsuarioId = usuarioId,
+            Descricao = descricao,
+            Valor = valor,
+            DataRecebimento = dataRecebimento,
+            Categoria = categoria,
+            MesReferencia = mesReferencia,
+            DataCriacao = dataCriacao
+        };
 }

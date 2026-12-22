@@ -1,0 +1,264 @@
+@page "/perfil"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using MinhasFinancas.Web.Services
+@using MinhasFinancas.Web.Models
+@using Microsoft.AspNetCore.Components.Forms
+@inject DashboardApiService ApiService
+@inject IJSRuntime JS
+@inject IDialogService DialogService
+
+<MudText Typo="Typo.h4" Class="mb-4">Meu Perfil</MudText>
+
+@if (_carregando)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+}
+else if (_perfil != null)
+{
+    <MudPaper Elevation="2" Class="pa-6" Style="max-width:600px">
+        <MudGrid>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_nome" Label="Nome" Variant="Variant.Outlined" FullWidth="true" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField Value="@_perfil.Email" Label="Email" Variant="Variant.Outlined" FullWidth="true" ReadOnly="true" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField Value="@_perfil.DataNascimento.ToString("dd/MM/yyyy")" Label="Data de Nascimento" Variant="Variant.Outlined" ReadOnly="true" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField @bind-Value="_telefone" Label="Telefone" Variant="Variant.Outlined" FullWidth="true" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField Value="@_perfil.DataCadastro.ToString("dd/MM/yyyy")" Label="Membro desde" Variant="Variant.Outlined" ReadOnly="true" />
+            </MudItem>
+            @if (!string.IsNullOrEmpty(_erro))
+            {
+                <MudItem xs="12">
+                    <MudAlert Severity="Severity.Error">@_erro</MudAlert>
+                </MudItem>
+            }
+            @if (!string.IsNullOrEmpty(_sucesso))
+            {
+                <MudItem xs="12">
+                    <MudAlert Severity="Severity.Success">@_sucesso</MudAlert>
+                </MudItem>
+            }
+            <MudItem xs="12">
+                <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Salvar" Disabled="_salvando">
+                    @if (_salvando) { <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" /> }
+                    Salvar Alterações
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Elevation="2" Class="pa-6 mt-4" Style="max-width:600px">
+        <MudText Typo="Typo.h6" Class="mb-3">🔒 Alterar Senha</MudText>
+
+        @if (!string.IsNullOrEmpty(_erroSenha))
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3">@_erroSenha</MudAlert>
+        }
+        @if (!string.IsNullOrEmpty(_sucessoSenha))
+        {
+            <MudAlert Severity="Severity.Success" Class="mb-3">@_sucessoSenha</MudAlert>
+        }
+
+        <MudGrid>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_senhaAtual" Label="Senha atual" Variant="Variant.Outlined"
+                              InputType="InputType.Password" FullWidth="true" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_novaSenha" Label="Nova senha" Variant="Variant.Outlined"
+                              InputType="InputType.Password" FullWidth="true"
+                              HelperText="Mínimo 12 caracteres, com maiúscula, minúscula, número e caractere especial." />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_confirmarNovaSenha" Label="Confirmar nova senha" Variant="Variant.Outlined"
+                              InputType="InputType.Password" FullWidth="true" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="AlterarSenha" Disabled="_alterandoSenha">
+                    @if (_alterandoSenha) { <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" /> }
+                    Alterar Senha
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Elevation="2" Class="pa-6 mt-4" Style="max-width:600px">
+        <MudText Typo="Typo.h6" Class="mb-1">☁️ Backup dos Dados</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
+            Baixe uma cópia de todos os seus dados (receitas, despesas, parcelas, devedores, credores,
+            categorias e formas de pagamento) para guardar em local seguro, ou restaure a partir de um
+            backup anterior. O arquivo .json gerado aqui também pode ser restaurado no app Android.
+        </MudText>
+
+        @if (!string.IsNullOrEmpty(_erroBackup))
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3">@_erroBackup</MudAlert>
+        }
+        @if (!string.IsNullOrEmpty(_sucessoBackup))
+        {
+            <MudAlert Severity="Severity.Success" Class="mb-3">@_sucessoBackup</MudAlert>
+        }
+
+        <MudButton Color="Color.Success" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Save"
+                   OnClick="FazerBackup" Disabled="_fazendoBackup" FullWidth="true" Class="mb-3">
+            @if (_fazendoBackup) { <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" /> }
+            Fazer Backup Agora
+        </MudButton>
+
+        <MudFileUpload T="IBrowserFile" FilesChanged="RestaurarBackup" Accept=".json" Disabled="_restaurando">
+            <ActivatorContent>
+                <MudButton Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.CloudUpload"
+                           Disabled="_restaurando" FullWidth="true">
+                    @if (_restaurando) { <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" /> }
+                    Restaurar Backup
+                </MudButton>
+            </ActivatorContent>
+        </MudFileUpload>
+    </MudPaper>
+}
+
+@code {
+    private PerfilDto? _perfil;
+    private bool _carregando = true;
+    private bool _salvando;
+    private string _nome = string.Empty;
+    private string _telefone = string.Empty;
+    private string _erro = string.Empty;
+    private string _sucesso = string.Empty;
+    private bool _fazendoBackup;
+    private bool _restaurando;
+    private string _erroBackup = string.Empty;
+    private string _sucessoBackup = string.Empty;
+    private string _senhaAtual = string.Empty;
+    private string _novaSenha = string.Empty;
+    private string _confirmarNovaSenha = string.Empty;
+    private bool _alterandoSenha;
+    private string _erroSenha = string.Empty;
+    private string _sucessoSenha = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _perfil = await ApiService.ObterPerfilAsync();
+        if (_perfil != null)
+        {
+            _nome = _perfil.Nome;
+            _telefone = _perfil.Telefone ?? string.Empty;
+        }
+        _carregando = false;
+    }
+
+    private async Task Salvar()
+    {
+        _erro = string.Empty;
+        _sucesso = string.Empty;
+        if (string.IsNullOrWhiteSpace(_nome)) { _erro = "Nome é obrigatório."; return; }
+
+        _salvando = true;
+        var payload = new { Nome = _nome, Telefone = string.IsNullOrWhiteSpace(_telefone) ? (string?)null : _telefone };
+        var (sucesso, erro) = await ApiService.AtualizarPerfilAsync(payload);
+        _salvando = false;
+
+        if (sucesso)
+        {
+            _perfil = await ApiService.ObterPerfilAsync();
+            _sucesso = "Perfil atualizado com sucesso!";
+        }
+        else
+        {
+            _erro = erro ?? "Erro ao atualizar perfil.";
+        }
+    }
+
+    private async Task AlterarSenha()
+    {
+        _erroSenha = string.Empty;
+        _sucessoSenha = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(_senhaAtual) || string.IsNullOrWhiteSpace(_novaSenha))
+        {
+            _erroSenha = "Preencha a senha atual e a nova senha.";
+            return;
+        }
+        if (_novaSenha != _confirmarNovaSenha)
+        {
+            _erroSenha = "A confirmação não bate com a nova senha.";
+            return;
+        }
+
+        _alterandoSenha = true;
+        var (sucesso, erro) = await ApiService.AlterarSenhaAsync(_senhaAtual, _novaSenha);
+        _alterandoSenha = false;
+
+        if (sucesso)
+        {
+            _sucessoSenha = "Senha alterada com sucesso!";
+            _senhaAtual = string.Empty;
+            _novaSenha = string.Empty;
+            _confirmarNovaSenha = string.Empty;
+        }
+        else
+        {
+            _erroSenha = erro ?? "Erro ao alterar senha.";
+        }
+    }
+
+    private async Task FazerBackup()
+    {
+        _erroBackup = string.Empty;
+        _sucessoBackup = string.Empty;
+        _fazendoBackup = true;
+        var bytes = await ApiService.DownloadBackupAsync();
+        _fazendoBackup = false;
+
+        if (bytes is null)
+        {
+            _erroBackup = "Não foi possível gerar o backup. Tente novamente.";
+            return;
+        }
+
+        var nomeArquivo = $"minhas-financas-backup-{DateTime.Now:yyyyMMdd-HHmmss}.json";
+        await JS.InvokeVoidAsync("downloadFileFromBytes", nomeArquivo, "application/json", Convert.ToBase64String(bytes));
+        _sucessoBackup = "Backup gerado e baixado com sucesso!";
+    }
+
+    private async Task RestaurarBackup(IBrowserFile arquivo)
+    {
+        _erroBackup = string.Empty;
+        _sucessoBackup = string.Empty;
+
+        var confirmar = await DialogService.ShowMessageBox(
+            "Restaurar backup",
+            "Isso vai substituir TODOS os seus dados atuais (receitas, despesas, parcelas, devedores, credores, categorias e formas de pagamento) pelos dados do arquivo selecionado. Essa ação não pode ser desfeita. Deseja continuar?",
+            yesText: "Restaurar", cancelText: "Cancelar");
+
+        if (confirmar != true) return;
+
+        _restaurando = true;
+        try
+        {
+            using var stream = arquivo.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024);
+            using var leitor = new StreamReader(stream);
+            var json = await leitor.ReadToEndAsync();
+
+            var (sucesso, erro) = await ApiService.RestaurarBackupAsync(json);
+            if (sucesso)
+                _sucessoBackup = "Backup restaurado com sucesso! Recarregue as páginas para ver os dados atualizados.";
+            else
+                _erroBackup = erro ?? "Erro ao restaurar backup.";
+        }
+        catch (Exception)
+        {
+            _erroBackup = "Não foi possível ler o arquivo selecionado.";
+        }
+        finally
+        {
+            _restaurando = false;
+        }
+    }
+}

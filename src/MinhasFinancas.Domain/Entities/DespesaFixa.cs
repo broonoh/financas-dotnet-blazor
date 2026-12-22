@@ -96,4 +96,30 @@ public class DespesaFixa : Despesa
             _parcelas.Add(Parcela.Criar(Id, i, valorParcela, dataVencimento));
         }
     }
+
+    /// <summary>Reconstrói uma despesa fixa a partir de um backup, preservando Id, datas e parcelas originais.</summary>
+    public static DespesaFixa Reconstruir(
+        Guid id, Guid usuarioId, Guid? credorId, string descricao, decimal valorTotal, int quantidadeParcelas,
+        DateOnly dataCompra, DateOnly dataPrimeiraParcela, string categoria, string formaPagamento,
+        DateTime dataCriacao, IEnumerable<Parcela> parcelas)
+    {
+        var despesa = new DespesaFixa
+        {
+            Id = id,
+            UsuarioId = usuarioId,
+            CredorId = credorId,
+            Descricao = descricao,
+            ValorTotal = valorTotal,
+            QuantidadeParcelas = quantidadeParcelas,
+            DataCompra = dataCompra,
+            DataPrimeiraParcela = dataPrimeiraParcela,
+            Categoria = categoria,
+            FormaPagamento = formaPagamento,
+            TipoDespesa = TipoDespesa.Fixa,
+            DataCriacao = dataCriacao
+        };
+
+        despesa._parcelas.AddRange(parcelas);
+        return despesa;
+    }
 }

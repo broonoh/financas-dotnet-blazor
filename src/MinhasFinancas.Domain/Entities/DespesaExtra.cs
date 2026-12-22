@@ -69,4 +69,24 @@ public class DespesaExtra : Despesa
         PagaEm = pagaEm;
         CredorId = credorId;
     }
+
+    /// <summary>Reconstrói uma despesa extra a partir de um backup, preservando Id, status e datas originais.</summary>
+    public static DespesaExtra Reconstruir(
+        Guid id, Guid usuarioId, Guid? credorId, string descricao, decimal valorTotal, DateOnly dataDespesa,
+        string categoria, string formaPagamento, DateOnly? pagaEm, bool paga, DateTime dataCriacao) =>
+        new()
+        {
+            Id = id,
+            UsuarioId = usuarioId,
+            CredorId = credorId,
+            Descricao = descricao,
+            ValorTotal = valorTotal,
+            DataDespesa = dataDespesa,
+            Categoria = categoria,
+            FormaPagamento = formaPagamento,
+            PagaEm = pagaEm,
+            Paga = paga,
+            TipoDespesa = TipoDespesa.Extra,
+            DataCriacao = dataCriacao
+        };
 }
