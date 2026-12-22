@@ -32,17 +32,24 @@ public class ObterDashboardQueryHandler : IRequestHandler<ObterDashboardQuery, D
 
         var saldo = totalReceitas - totalDespesas;
 
-        // Evolução 12 meses (últimos 12 meses)
+        // Evolução 12 meses (últimos 12 meses). Antes eram 3 consultas por mês (36 ao todo) rodando
+        // em sequência — agora cada fonte é agregada numa única consulta para toda a janela, e o
+        // resultado é indexado em memória por (ano, mês). Isso é o que mais pesava na lentidão ao
+        // abrir/reabrir o Dashboard, já que ele recarrega tudo a cada vez que a aba é exibida.
+        var inicioJanela = new DateOnly(request.Ano, request.Mes, 1).AddMonths(-11);
+        var fimJanela = new DateOnly(request.Ano, request.Mes, 1);
+
+        var receitasPorMes = await _receitaRepo.ObterTotaisPorMesAsync(request.UsuarioId, inicioJanela, fimJanela, cancellationToken);
+        var parcelasPorMes = await _parcelaRepo.ObterTotaisPorMesAsync(request.UsuarioId, inicioJanela, fimJanela, cancellationToken);
+        var extrasPorMes = await _despesaRepo.ObterTotaisExtrasPorMesAsync(request.UsuarioId, inicioJanela, fimJanela, cancellationToken);
+
         var evolucao = new List<DadosMensaisDto>();
         for (int i = 11; i >= 0; i--)
         {
-            var data = new DateOnly(request.Ano, request.Mes, 1).AddMonths(-i);
-            var receitasMes = (await _receitaRepo.ListarPorUsuarioMesAsync(request.UsuarioId, data.Year, data.Month, cancellationToken))
-                .Sum(r => r.Valor);
-            var parcelasMes = await _parcelaRepo.SomarParcelasMesAsync(request.UsuarioId, data.Year, data.Month, cancellationToken);
-            var extrasMes = (await _despesaRepo.ListarExtrasDoMesAsync(request.UsuarioId, data.Year, data.Month, cancellationToken))
-                .Sum(d => d.ValorTotal);
-            var despesasMes = parcelasMes + extrasMes;
+            var data = fimJanela.AddMonths(-i);
+            var chave = (data.Year, data.Month);
+            var receitasMes = receitasPorMes.GetValueOrDefault(chave);
+            var despesasMes = parcelasPorMes.GetValueOrDefault(chave) + extrasPorMes.GetValueOrDefault(chave);
 
             evolucao.Add(new DadosMensaisDto(
                 data.ToString("MMM/yy"),

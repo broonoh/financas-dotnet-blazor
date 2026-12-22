@@ -20,6 +20,7 @@ public class CredorRepository : ICredorRepository
 
     public async Task<IEnumerable<Credor>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default)
         => await _context.Credores
+            .AsNoTracking()
             .Where(c => c.UsuarioId == usuarioId)
             .OrderBy(c => c.Nome)
             .ToListAsync(ct);

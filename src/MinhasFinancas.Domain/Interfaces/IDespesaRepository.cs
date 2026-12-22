@@ -10,7 +10,7 @@ public interface IDespesaRepository
     Task<IEnumerable<DespesaFixa>> ListarFixasComParcelasAsync(Guid usuarioId, CancellationToken ct = default);
     Task<IEnumerable<DespesaExtra>> ListarExtrasPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default);
     Task<IEnumerable<DespesaExtra>> ListarExtrasDoMesAsync(Guid usuarioId, int ano, int mes, CancellationToken ct = default);
-    Task<decimal[]> ObterTotaisDesepasaMensaisAsync(Guid usuarioId, int quantidadeMeses, CancellationToken ct = default);
+    Task<Dictionary<(int Ano, int Mes), decimal>> ObterTotaisExtrasPorMesAsync(Guid usuarioId, DateOnly inicio, DateOnly fim, CancellationToken ct = default);
     Task AdicionarFixaAsync(DespesaFixa despesa, CancellationToken ct = default);
     Task AdicionarExtraAsync(DespesaExtra despesa, CancellationToken ct = default);
     Task AtualizarFixaAsync(DespesaFixa despesa, CancellationToken ct = default);

@@ -19,26 +19,27 @@ public class ReceitaRepository : IReceitaRepository
 
     public async Task<IEnumerable<Receita>> ListarPorUsuarioMesAsync(Guid usuarioId, int ano, int mes, CancellationToken ct = default)
         => await _context.Receitas
+            .AsNoTracking()
             .Where(r => r.UsuarioId == usuarioId && r.MesReferencia.Year == ano && r.MesReferencia.Month == mes)
             .OrderBy(r => r.DataRecebimento)
             .ToListAsync(ct);
 
     public async Task<IEnumerable<Receita>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default)
         => await _context.Receitas
+            .AsNoTracking()
             .Where(r => r.UsuarioId == usuarioId)
             .OrderByDescending(r => r.DataRecebimento)
             .ToListAsync(ct);
 
-    public async Task<decimal[]> ObterTotaisMensaisAsync(Guid usuarioId, int quantidadeMeses, CancellationToken ct = default)
+    public async Task<Dictionary<(int Ano, int Mes), decimal>> ObterTotaisPorMesAsync(Guid usuarioId, DateOnly inicio, DateOnly fim, CancellationToken ct = default)
     {
-        var referencia = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(-quantidadeMeses + 1);
-        var inicio = new DateOnly(referencia.Year, referencia.Month, 1);
-        var receitas = await _context.Receitas
-            .Where(r => r.UsuarioId == usuarioId && r.MesReferencia >= inicio)
+        var grupos = await _context.Receitas
+            .AsNoTracking()
+            .Where(r => r.UsuarioId == usuarioId && r.MesReferencia >= inicio && r.MesReferencia <= fim)
             .GroupBy(r => new { r.MesReferencia.Year, r.MesReferencia.Month })
-            .Select(g => g.Sum(r => r.Valor))
-            .ToArrayAsync(ct);
-        return receitas;
+            .Select(g => new { g.Key.Year, g.Key.Month, Total = g.Sum(r => r.Valor) })
+            .ToListAsync(ct);
+        return grupos.ToDictionary(g => (g.Year, g.Month), g => g.Total);
     }
 
     public Task AdicionarAsync(Receita receita, CancellationToken ct = default)

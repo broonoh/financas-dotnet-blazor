@@ -24,6 +24,7 @@ public class DividaRepository : IDividaRepository
 
     public async Task<IEnumerable<Divida>> ListarPorUsuarioAsync(Guid usuarioId)
         => await _context.Dividas
+            .AsNoTracking()
             .Include(d => d.Parcelas)
             .Where(d => d.UsuarioId == usuarioId)
             .OrderByDescending(d => d.DataCriacao)
@@ -57,6 +58,7 @@ public class DividaRepository : IDividaRepository
 
     public async Task<IEnumerable<ParcelaDivida>> ListarParcelasPendentesDoMesAsync(Guid usuarioId, int ano, int mes)
         => await _context.ParcelasDivida
+            .AsNoTracking()
             .Join(_context.Dividas, p => p.DividaId, d => d.Id, (p, d) => new { Parcela = p, d.UsuarioId })
             .Where(x => x.UsuarioId == usuarioId
                 && !x.Parcela.Paga

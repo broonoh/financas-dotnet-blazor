@@ -1,0 +1,127 @@
+@page "/sobre"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<MudText Typo="Typo.h4" Class="mb-1">Sobre o App</MudText>
+<MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+    Visão geral do sistema e manual rápido de cada tela. Para o passo a passo completo, baixe o manual em PDF.
+</MudText>
+
+<MudPaper Elevation="2" Class="pa-4 mb-4 d-flex align-center gap-4 flex-wrap">
+    <MudIcon Icon="@Icons.Material.Filled.MenuBook" Color="Color.Primary" Size="Size.Large" />
+    <div class="flex-grow-1">
+        <MudText Typo="Typo.h6">Manual do Usuário — Versão Web</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">
+            Documento completo com todas as telas e funcionalidades, para consulta ou impressão.
+        </MudText>
+    </div>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download"
+               Href="manuais/manual-usuario-web.pdf" Target="_blank">
+        Baixar manual (PDF)
+    </MudButton>
+</MudPaper>
+
+<MudAlert Severity="Severity.Info" Class="mb-4" Icon="@Icons.Material.Filled.Info">
+    Esta é a versão Web: os dados ficam num servidor central, então você pode entrar de qualquer
+    computador ou celular com login e senha e ver sempre as mesmas informações. Ela não compartilha
+    dados automaticamente com o aplicativo instalado no celular (versão MAUI) — cada uma guarda seus
+    próprios cadastros.
+</MudAlert>
+
+<MudExpansionPanels MultiExpansion="true">
+    @foreach (var secao in _secoes)
+    {
+        <MudExpansionPanel Text="@secao.Titulo">
+            @if (!string.IsNullOrEmpty(secao.Introducao))
+            {
+                <MudText Typo="Typo.body2" Class="mb-2">@secao.Introducao</MudText>
+            }
+            <MudList T="string" Dense="true">
+                @foreach (var item in secao.Itens)
+                {
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.ChevronRight">@item</MudListItem>
+                }
+            </MudList>
+        </MudExpansionPanel>
+    }
+</MudExpansionPanels>
+
+@code {
+    private record Secao(string Titulo, string Introducao, string[] Itens);
+
+    private readonly List<Secao> _secoes =
+    [
+        new("1. Primeiros passos",
+            "Crie sua conta, entre no sistema e conheça a navegação.",
+            [
+                "Na tela de login, clique em \"Cadastre-se\" e preencha nome, e-mail, senha (mín. 12 caracteres, com maiúscula, minúscula, número e caractere especial), data de nascimento e telefone (opcional).",
+                "Depois de criar a conta, informe e-mail e senha em \"Entrar\".",
+                "O menu lateral (ícone ☰) dá acesso a todas as telas: Dashboard, Parcelas, Resumo Mensal, Receitas, Despesas, Devedores, Credores, Gráficos, Categorias e Meu Perfil.",
+                "Use o ícone de logout (🔒), no canto superior direito, para sair da conta com segurança — principalmente em computadores compartilhados.",
+            ]),
+        new("2. Dashboard",
+            "Visão geral das finanças no mês selecionado.",
+            [
+                "O seletor \"Mês de Referência\" no topo escolhe o mês/ano exibido.",
+                "Os cartões mostram Saldo do Mês, Receitas, Despesas e a Projeção para os próximos 30 dias.",
+                "Os gráficos mostram a evolução dos últimos 12 meses, a distribuição de despesas por categoria e o comparativo dos últimos 6 meses.",
+            ]),
+        new("3. Parcelas",
+            "Lista as parcelas de despesas fixas com vencimento no mês escolhido.",
+            [
+                "Selecione Mês e Ano e clique em \"Atualizar\".",
+                "Os cartões no topo resumem total do mês, pagas, pendentes e vencidas.",
+                "Use as abas Todas / Vencidas / Pendentes / Pagas para filtrar a lista.",
+                "Use \"Marcar Paga\" ou \"Desfazer\" em cada linha para confirmar ou reverter o pagamento.",
+            ]),
+        new("4. Resumo Mensal",
+            "Relatório consolidado de despesas fixas, extras, receitas e contas a receber de um mês.",
+            [
+                "Escolha Mês e Ano e clique em \"Buscar\".",
+                "Os cartões mostram Despesas Fixas, Extras, Total de Saídas, A Quitar, Receitas e Saldo do Mês.",
+                "O botão \"PDF\" baixa esse resumo completo para impressão ou arquivamento.",
+            ]),
+        new("5. Receitas",
+            "Cadastro de tudo que entra: salário, freelas, vendas, etc.",
+            [
+                "Em \"Nova Receita\", preencha Descrição, Valor, Data de Recebimento e Categoria.",
+                "O \"Mês de Referência\" define para qual mês a receita conta nos relatórios; recebimentos após o dia 25 disparam uma pergunta automática sobre considerar o mês atual ou o próximo.",
+                "Use o filtro de Período para ver só as receitas de um mês, e os ícones de lápis/lixeira para editar ou excluir.",
+                "\"Exportar PDF\" baixa a lista do período filtrado.",
+            ]),
+        new("6. Despesas",
+            "Três abas: Despesas Fixas, Despesas Extras e Contas a Receber.",
+            [
+                "Fixas: gastos parcelados e recorrentes (financiamentos, assinaturas). Informe o valor da parcela, total de parcelas, datas, categoria, forma de pagamento e credor (opcional) — as parcelas são geradas automaticamente.",
+                "Extras: gastos avulsos (mercado, lazer). Mesmos recursos de filtro, edição, exclusão e exportação.",
+                "Contas a Receber: dinheiro que outras pessoas devem a você — cadastre o Devedor antes de registrar a dívida.",
+                "\"Confirmação de Pagamento Massivo\" marca de uma vez todas as parcelas pendentes do mês filtrado.",
+            ]),
+        new("7. Devedores e Credores",
+            "Cadastros usados nas Contas a Receber e, opcionalmente, nas Despesas.",
+            [
+                "Devedores: pessoas/empresas que devem valores a você.",
+                "Credores: pessoas, empresas ou instituições para quem você paga — associação opcional nas despesas.",
+                "Em ambos: digite o nome e clique em \"Adicionar\"; edite ou exclua pelos ícones (só é possível excluir devedores sem dívidas vinculadas).",
+            ]),
+        new("8. Gráficos",
+            "Visão gráfica consolidada de receitas, despesas e contas a receber do mês.",
+            [
+                "Selecione Mês e Ano e clique em \"Buscar\".",
+                "O gráfico de pizza compara Receitas x Despesas Fixas x Despesas Extras.",
+                "Mais abaixo, um resumo por devedor com o gráfico de barras correspondente.",
+            ]),
+        new("9. Categorias e Forma de Pagamento",
+            "Cadastros auxiliares usados para classificar receitas e despesas.",
+            [
+                "Categorias de Receita (ex.: Salário, Freelance) e Categorias de Despesa (ex.: Moradia, Transporte) são cadastradas separadamente.",
+                "Forma de Pagamento (ex.: Cartão de Crédito, Pix, Boleto) é usada nas despesas.",
+                "Em todos: digite o nome, clique em \"Adicionar\"; use os ícones para editar ou excluir.",
+            ]),
+        new("10. Meu Perfil",
+            "Dados pessoais da sua conta.",
+            [
+                "Você pode alterar Nome e Telefone — e-mail, data de nascimento e data de cadastro não são editáveis aqui.",
+                "Clique em \"Salvar Alterações\" para confirmar.",
+            ]),
+    ];
+}

@@ -7,7 +7,7 @@ public interface IReceitaRepository
     Task<Receita?> ObterPorIdAsync(Guid id, Guid usuarioId, CancellationToken ct = default);
     Task<IEnumerable<Receita>> ListarPorUsuarioMesAsync(Guid usuarioId, int ano, int mes, CancellationToken ct = default);
     Task<IEnumerable<Receita>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default);
-    Task<decimal[]> ObterTotaisMensaisAsync(Guid usuarioId, int quantidadeMeses, CancellationToken ct = default);
+    Task<Dictionary<(int Ano, int Mes), decimal>> ObterTotaisPorMesAsync(Guid usuarioId, DateOnly inicio, DateOnly fim, CancellationToken ct = default);
     Task AdicionarAsync(Receita receita, CancellationToken ct = default);
     void Atualizar(Receita receita);
     void Remover(Receita receita);

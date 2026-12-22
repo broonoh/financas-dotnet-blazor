@@ -20,6 +20,7 @@ public class FormaPagamentoRepository : IFormaPagamentoRepository
 
     public async Task<IEnumerable<FormaPagamento>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default)
         => await _context.FormasPagamento
+            .AsNoTracking()
             .Where(f => f.UsuarioId == usuarioId)
             .OrderBy(f => f.Nome)
             .ToListAsync(ct);

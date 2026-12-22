@@ -20,6 +20,7 @@ public class CategoriaReceitaRepository : ICategoriaReceitaRepository
 
     public async Task<IEnumerable<CategoriaReceita>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default)
         => await _context.CategoriasReceita
+            .AsNoTracking()
             .Where(c => c.UsuarioId == usuarioId)
             .OrderBy(c => c.Nome)
             .ToListAsync(ct);

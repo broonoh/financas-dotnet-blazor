@@ -20,6 +20,7 @@ public class DevedorRepository : IDevedorRepository
 
     public async Task<IEnumerable<Devedor>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default)
         => await _context.Devedores
+            .AsNoTracking()
             .Where(d => d.UsuarioId == usuarioId)
             .OrderBy(d => d.Nome)
             .ToListAsync(ct);

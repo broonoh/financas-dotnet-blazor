@@ -39,6 +39,10 @@
 # Arquivos de configuração local
 ##############################
 **/appsettings.Development.json
+# Exceção: o appsettings.Development.json da Web não guarda segredo nenhum,
+# só a URL local da API — sem ele, todo clone novo cai na porta errada (5000
+# em vez de 5090) ao rodar a Web fora do Docker.
+!frontend/MinhasFinancas.Web/wwwroot/appsettings.Development.json
 **/appsettings.Production.json
 **/appsettings.Local.json
 *.local.json

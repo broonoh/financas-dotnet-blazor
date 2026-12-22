@@ -24,12 +24,14 @@ public class DespesaRepository : IDespesaRepository
 
     public async Task<IEnumerable<DespesaFixa>> ListarFixasPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default)
         => await _context.DespesasFixas
+            .AsNoTracking()
             .Where(d => d.UsuarioId == usuarioId)
             .OrderByDescending(d => d.DataCriacao)
             .ToListAsync(ct);
 
     public async Task<IEnumerable<DespesaFixa>> ListarFixasComParcelasAsync(Guid usuarioId, CancellationToken ct = default)
         => await _context.DespesasFixas
+            .AsNoTracking()
             .Include(d => d.Parcelas)
             .Where(d => d.UsuarioId == usuarioId)
             .OrderByDescending(d => d.DataCriacao)
@@ -37,27 +39,43 @@ public class DespesaRepository : IDespesaRepository
 
     public async Task<IEnumerable<DespesaExtra>> ListarExtrasPorUsuarioAsync(Guid usuarioId, CancellationToken ct = default)
         => await _context.DespesasExtras
+            .AsNoTracking()
             .Where(d => d.UsuarioId == usuarioId)
             .OrderByDescending(d => d.DataDespesa)
             .ToListAsync(ct);
 
     public async Task<IEnumerable<DespesaExtra>> ListarExtrasDoMesAsync(Guid usuarioId, int ano, int mes, CancellationToken ct = default)
         => await _context.DespesasExtras
+            .AsNoTracking()
             .Where(d => d.UsuarioId == usuarioId &&
                 (d.PagaEm != null
                     ? d.PagaEm.Value.Year == ano && d.PagaEm.Value.Month == mes
                     : d.DataDespesa.Year == ano && d.DataDespesa.Month == mes))
             .ToListAsync(ct);
 
-    public async Task<decimal[]> ObterTotaisDesepasaMensaisAsync(Guid usuarioId, int quantidadeMeses, CancellationToken ct = default)
+    public async Task<Dictionary<(int Ano, int Mes), decimal>> ObterTotaisExtrasPorMesAsync(Guid usuarioId, DateOnly inicio, DateOnly fim, CancellationToken ct = default)
     {
-        var inicio = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(-quantidadeMeses + 1);
-        var extras = await _context.DespesasExtras
-            .Where(d => d.UsuarioId == usuarioId && d.DataDespesa >= inicio)
-            .GroupBy(d => new { d.DataDespesa.Year, d.DataDespesa.Month })
-            .Select(g => g.Sum(d => d.ValorTotal))
-            .ToArrayAsync(ct);
-        return extras;
+        // Mesma regra de "mês de competência" usada em ListarExtrasDoMesAsync: uma despesa paga
+        // conta no mês em que foi paga (PagaEm); se ainda não foi paga, conta no mês da compra.
+        // Comparação via "Ano*100+Mes" (em vez de reconstruir um DateOnly) para garantir que o
+        // provider SQL (SQLite no app, Npgsql na API) traduza a consulta sem cair em memória.
+        var chaveInicio = inicio.Year * 100 + inicio.Month;
+        var chaveFim = fim.Year * 100 + fim.Month;
+
+        var grupos = await _context.DespesasExtras
+            .AsNoTracking()
+            .Where(d => d.UsuarioId == usuarioId)
+            .Select(d => new
+            {
+                Ano = d.PagaEm != null ? d.PagaEm.Value.Year : d.DataDespesa.Year,
+                Mes = d.PagaEm != null ? d.PagaEm.Value.Month : d.DataDespesa.Month,
+                d.ValorTotal
+            })
+            .Where(d => d.Ano * 100 + d.Mes >= chaveInicio && d.Ano * 100 + d.Mes <= chaveFim)
+            .GroupBy(d => new { d.Ano, d.Mes })
+            .Select(g => new { g.Key.Ano, g.Key.Mes, Total = g.Sum(d => d.ValorTotal) })
+            .ToListAsync(ct);
+        return grupos.ToDictionary(g => (g.Ano, g.Mes), g => g.Total);
     }
 
     public Task AdicionarFixaAsync(DespesaFixa despesa, CancellationToken ct = default)
