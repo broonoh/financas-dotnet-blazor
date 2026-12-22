@@ -14,9 +14,13 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // Base URL da API
 var apiBaseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5000/";
 
-// AuthState provider
-builder.Services.AddScoped<AuthStateProvider>();
-builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthStateProvider>());
+// AuthState provider — Singleton: o IHttpClientFactory resolve seus DelegatingHandlers
+// (AuthenticatedHttpHandler) num escopo de DI próprio, isolado do escopo da árvore de
+// componentes. Com Scoped, o handler recebia uma instância diferente da usada pelo Router,
+// perdendo o cache do token/nome e quebrando em hosts Hybrid (Desktop). App é single-user
+// por processo, então Singleton é seguro aqui.
+builder.Services.AddSingleton<AuthStateProvider>();
+builder.Services.AddSingleton<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthStateProvider>());
 
 // HTTP handler com JWT
 builder.Services.AddTransient<AuthenticatedHttpHandler>();

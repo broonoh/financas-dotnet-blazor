@@ -1,21 +1,23 @@
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Authorization;
-
 namespace MinhasFinancas.Web.Services;
 
 /// <summary>
 /// DelegatingHandler que injeta o Bearer token JWT em cada requisição HTTP autenticada.
 /// Faz logout automático quando a API retorna 401.
 /// </summary>
+/// <remarks>
+/// Não depende de NavigationManager: o IHttpClientFactory resolve este handler num escopo de DI
+/// próprio, isolado do escopo da árvore de componentes — nesse escopo o NavigationManager não é
+/// o mesmo (nem está inicializado) que o do WebView/app real. O redirecionamento para /login já
+/// acontece sozinho via AuthorizeRouteView/RedirectToLogin, assim que MarcarComoDesautenticado
+/// notifica a mudança de estado de autenticação.
+/// </remarks>
 public class AuthenticatedHttpHandler : DelegatingHandler
 {
     private readonly AuthStateProvider _authState;
-    private readonly NavigationManager _navigation;
 
-    public AuthenticatedHttpHandler(AuthStateProvider authState, NavigationManager navigation)
+    public AuthenticatedHttpHandler(AuthStateProvider authState)
     {
         _authState = authState;
-        _navigation = navigation;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -27,10 +29,7 @@ public class AuthenticatedHttpHandler : DelegatingHandler
         var response = await base.SendAsync(request, cancellationToken);
 
         if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-        {
             await _authState.MarcarComoDesautenticado();
-            _navigation.NavigateTo("/login", forceLoad: false);
-        }
 
         return response;
     }

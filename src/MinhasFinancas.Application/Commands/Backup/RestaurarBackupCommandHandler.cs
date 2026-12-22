@@ -68,53 +68,65 @@ public class RestaurarBackupCommandHandler : IRequestHandler<RestaurarBackupComm
 
         await _uow.CommitAsync(ct);
 
-        // Fase 2: recria tudo a partir do backup, preservando Ids e datas originais.
-        // Cadastros simples primeiro, pois despesas/dívidas podem referenciá-los.
+        // Fase 2: recria tudo a partir do backup, com Ids NOVOS (os ids do arquivo são únicos
+        // globalmente no banco, não por usuário — reaproveitá-los faria o restore colidir
+        // sempre que o mesmo backup já tiver sido restaurado em qualquer outra conta).
+        // Devedor/Credor precisam de um mapa id-antigo -> id-novo, pois são referenciados por
+        // Dívida/Despesa; Despesa/Dívida geram o próprio novo id antes das parcelas aninhadas,
+        // então não precisam de mapa (a referência nunca sai do laço).
         var total = 0;
+        var devedorIdMap = new Dictionary<Guid, Guid>();
+        var credorIdMap = new Dictionary<Guid, Guid>();
 
         foreach (var dto in backup.Devedores)
         {
-            await _devedorRepo.AdicionarAsync(Devedor.Reconstruir(dto.Id, usuarioId, dto.Nome, dto.DataCriacao), ct);
+            var novoId = Guid.NewGuid();
+            devedorIdMap[dto.Id] = novoId;
+            await _devedorRepo.AdicionarAsync(Devedor.Reconstruir(novoId, usuarioId, dto.Nome, dto.DataCriacao), ct);
             total++;
         }
 
         foreach (var dto in backup.Credores)
         {
-            await _credorRepo.AdicionarAsync(Credor.Reconstruir(dto.Id, usuarioId, dto.Nome, dto.DataCriacao), ct);
+            var novoId = Guid.NewGuid();
+            credorIdMap[dto.Id] = novoId;
+            await _credorRepo.AdicionarAsync(Credor.Reconstruir(novoId, usuarioId, dto.Nome, dto.DataCriacao), ct);
             total++;
         }
 
         foreach (var dto in backup.CategoriasReceita)
         {
-            await _categoriaReceitaRepo.AdicionarAsync(CategoriaReceita.Reconstruir(dto.Id, usuarioId, dto.Nome, dto.DataCriacao), ct);
+            await _categoriaReceitaRepo.AdicionarAsync(CategoriaReceita.Reconstruir(Guid.NewGuid(), usuarioId, dto.Nome, dto.DataCriacao), ct);
             total++;
         }
 
         foreach (var dto in backup.CategoriasDespesa)
         {
-            await _categoriaDespesaRepo.AdicionarAsync(CategoriaDespesa.Reconstruir(dto.Id, usuarioId, dto.Nome, dto.DataCriacao), ct);
+            await _categoriaDespesaRepo.AdicionarAsync(CategoriaDespesa.Reconstruir(Guid.NewGuid(), usuarioId, dto.Nome, dto.DataCriacao), ct);
             total++;
         }
 
         foreach (var dto in backup.FormasPagamento)
         {
-            await _formaPagamentoRepo.AdicionarAsync(FormaPagamento.Reconstruir(dto.Id, usuarioId, dto.Nome, dto.DataCriacao), ct);
+            await _formaPagamentoRepo.AdicionarAsync(FormaPagamento.Reconstruir(Guid.NewGuid(), usuarioId, dto.Nome, dto.DataCriacao), ct);
             total++;
         }
 
         foreach (var dto in backup.Receitas)
         {
             await _receitaRepo.AdicionarAsync(
-                Receita.Reconstruir(dto.Id, usuarioId, dto.Descricao, dto.Valor, dto.DataRecebimento, dto.Categoria, dto.MesReferencia, dto.DataCriacao),
+                Receita.Reconstruir(Guid.NewGuid(), usuarioId, dto.Descricao, dto.Valor, dto.DataRecebimento, dto.Categoria, dto.MesReferencia, dto.DataCriacao),
                 ct);
             total++;
         }
 
         foreach (var dto in backup.DespesasFixas)
         {
-            var parcelas = dto.Parcelas.Select(p => Parcela.Reconstruir(p.Id, dto.Id, p.Numero, p.Valor, p.DataVencimento, p.Paga, p.DataPagamento));
+            var novoDespesaId = Guid.NewGuid();
+            var credorId = dto.CredorId.HasValue && credorIdMap.TryGetValue(dto.CredorId.Value, out var mc) ? mc : (Guid?)null;
+            var parcelas = dto.Parcelas.Select(p => Parcela.Reconstruir(Guid.NewGuid(), novoDespesaId, p.Numero, p.Valor, p.DataVencimento, p.Paga, p.DataPagamento));
             var despesa = DespesaFixa.Reconstruir(
-                dto.Id, usuarioId, dto.CredorId, dto.Descricao, dto.ValorTotal, dto.QuantidadeParcelas,
+                novoDespesaId, usuarioId, credorId, dto.Descricao, dto.ValorTotal, dto.QuantidadeParcelas,
                 dto.DataCompra, dto.DataPrimeiraParcela, dto.Categoria, dto.FormaPagamento, dto.DataCriacao, parcelas);
             await _despesaRepo.AdicionarFixaAsync(despesa, ct);
             total++;
@@ -122,8 +134,9 @@ public class RestaurarBackupCommandHandler : IRequestHandler<RestaurarBackupComm
 
         foreach (var dto in backup.DespesasExtras)
         {
+            var credorId = dto.CredorId.HasValue && credorIdMap.TryGetValue(dto.CredorId.Value, out var mc) ? mc : (Guid?)null;
             var despesa = DespesaExtra.Reconstruir(
-                dto.Id, usuarioId, dto.CredorId, dto.Descricao, dto.Valor, dto.DataDespesa,
+                Guid.NewGuid(), usuarioId, credorId, dto.Descricao, dto.Valor, dto.DataDespesa,
                 dto.Categoria, dto.FormaPagamento, dto.PagaEm, dto.Paga, dto.DataCriacao);
             await _despesaRepo.AdicionarExtraAsync(despesa, ct);
             total++;
@@ -131,9 +144,11 @@ public class RestaurarBackupCommandHandler : IRequestHandler<RestaurarBackupComm
 
         foreach (var dto in backup.Dividas)
         {
-            var parcelas = dto.Parcelas.Select(p => ParcelaDivida.Reconstruir(p.Id, dto.Id, p.Numero, p.Valor, p.DataVencimento, p.Paga, p.DataPagamento));
+            var novoDividaId = Guid.NewGuid();
+            var devedorId = devedorIdMap.TryGetValue(dto.DevedorId, out var md) ? md : dto.DevedorId;
+            var parcelas = dto.Parcelas.Select(p => ParcelaDivida.Reconstruir(Guid.NewGuid(), novoDividaId, p.Numero, p.Valor, p.DataVencimento, p.Paga, p.DataPagamento));
             var divida = Divida.Reconstruir(
-                dto.Id, usuarioId, dto.DevedorId, dto.Descricao, dto.ValorTotal, dto.QuantidadeParcelas,
+                novoDividaId, usuarioId, devedorId, dto.Descricao, dto.ValorTotal, dto.QuantidadeParcelas,
                 dto.DataCompra, dto.DataPrimeiraParcela, dto.Ativa, dto.DataCriacao, parcelas);
             await _dividaRepo.AdicionarAsync(divida);
             total++;

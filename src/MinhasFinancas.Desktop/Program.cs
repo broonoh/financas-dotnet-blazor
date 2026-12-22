@@ -11,8 +11,10 @@ var builder = PhotinoBlazorAppBuilder.CreateDefault(args);
 
 var apiBaseUrl = Environment.GetEnvironmentVariable("MINHASFINANCAS_API_URL") ?? "http://localhost:5000/";
 
-builder.Services.AddScoped<AuthStateProvider>();
-builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthStateProvider>());
+// Singleton: veja o comentário equivalente em frontend/MinhasFinancas.Web/Program.cs —
+// o IHttpClientFactory resolve o AuthenticatedHttpHandler num escopo de DI isolado.
+builder.Services.AddSingleton<AuthStateProvider>();
+builder.Services.AddSingleton<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthStateProvider>());
 
 builder.Services.AddTransient<AuthenticatedHttpHandler>();
 
